@@ -1576,7 +1576,7 @@
      * - Stage 1 (0.00 -> 0.21, ~2.5s): Fast initial burst acceleration
      * - Stage 2 (0.21 -> 0.50, ~3.5s): Steady high-energy cruising
      * - Stage 3 (0.50 -> 0.75, ~3.0s): Gradual slowdown
-     * - Stage 4 (0.75 -> 1.00, ~3.0s): Ultra-suspenseful final tick-by-tick crawl with subtle micro-creep
+     * - Stage 4 (0.75 -> 1.00, ~3.0s): Smooth, continuous tick-by-tick suspense crawl to a single stop
      */
     function evaluateDramaticSpinProgress(t) {
       if (t <= 0) return 0;
@@ -1601,12 +1601,10 @@
         return 0.72 + 0.215 * eased;
       }
 
-      // Stage 4: Final 3.0 seconds ultra-suspenseful crawl across the last ~3-4 slots (0.935 -> 1.0)
+      // Stage 4: Final 3.0 seconds continuous monotonic crawl into final stop (0.935 -> 1.0)
       const u = (t - 0.75) / 0.25;
-      const quintCrawl = 1 - Math.pow(1 - u, 4.4);
-      // Subtle micro-creep ripple that slows each slot edge right before the final click
-      const microCreep = Math.sin(u * Math.PI * 3) * 0.0022 * (1 - u);
-      return Math.min(1, 0.935 + 0.065 * quintCrawl + microCreep);
+      const quintCrawl = 1 - Math.pow(1 - u, 3.6);
+      return Math.min(1, 0.935 + 0.065 * quintCrawl);
     }
 
     function smoothSettleDrumToSlot(targetSlotIndex) {
