@@ -1554,103 +1554,35 @@
     /* =========================================================================
        10. DRAMATIC 12-SECOND SPIN EXECUTION & ATOMIC CLAIM SETTLEMENT
        ========================================================================= */
-    function chooseTargetSlotOffset() {
-      const latestSlots = bufferedRemoteSlots || slots;
-      const unwonIndices = [];
-      for (let i = 0; i < TOTAL_SLOTS; i++) {
-        if (!latestSlots[i].won) unwonIndices.push(i);
-      }
-      const chosenIdx =
-        unwonIndices.length > 0
-          ? unwonIndices[Math.floor(Math.random() * unwonIndices.length)]
-          : Math.floor(Math.random() * TOTAL_SLOTS);
-
+    function chooseTargetSlotOffset(preferredTargetIdx) {
       const currentMod = getActiveSlotIndex(drumPosition);
-      const forwardSteps = ((chosenIdx - currentMod) + TOTAL_SLOTS) % TOTAL_SLOTS;
+      const forwardSteps = ((preferredTargetIdx - currentMod) + TOTAL_SLOTS) % TOTAL_SLOTS;
       // 7 full 50-slot revolutions + forwardSteps for a rich 12-second theatrical roll
       return TOTAL_SLOTS * 7 + forwardSteps;
     }
 
     /**
-     * Multi-stage 12-second deceleration curve:
-     * - Stage 1 (0.00 -> 0.21, ~2.5s): Fast initial burst acceleration
-     * - Stage 2 (0.21 -> 0.50, ~3.5s): Steady high-energy cruising
-     * - Stage 3 (0.50 -> 0.75, ~3.0s): Gradual slowdown
-     * - Stage 4 (0.75 -> 1.00, ~3.0s): Smooth, continuous tick-by-tick suspense crawl to a single stop
+     * Single continuous, strictly monotonic 12-second deceleration curve:
+     * Fast launch into a long, dramatic ease-out slowdown with zero pauses,
+     * zero micro-creeps, and zero secondary jumps at the end.
      */
     function evaluateDramaticSpinProgress(t) {
       if (t <= 0) return 0;
       if (t >= 1) return 1;
 
-      if (t < 0.2083) {
-        // Stage 1: Smooth fast launch (0 -> 0.28 of total travel)
-        const u = t / 0.2083;
-        return 0.28 * (u * u * (2.2 - 1.2 * u));
+      if (t < 0.16) {
+        // Brief smooth acceleration ramp (0 -> 0.22 of total travel)
+        const u = t / 0.16;
+        return 0.22 * (u * u * (2 - u));
       }
 
-      if (t < 0.5) {
-        // Stage 2: High-energy cruising (0.28 -> 0.72 of total travel)
-        const u = (t - 0.2083) / (0.5 - 0.2083);
-        return 0.28 + 0.44 * u;
-      }
-
-      if (t < 0.75) {
-        // Stage 3: Gradual deceleration (0.72 -> 0.935 of total travel)
-        const u = (t - 0.5) / 0.25;
-        const eased = 1 - Math.pow(1 - u, 2.4);
-        return 0.72 + 0.215 * eased;
-      }
-
-      // Stage 4: Final 3.0 seconds continuous monotonic crawl into final stop (0.935 -> 1.0)
-      const u = (t - 0.75) / 0.25;
-      const quintCrawl = 1 - Math.pow(1 - u, 3.6);
-      return Math.min(1, 0.935 + 0.065 * quintCrawl);
+      // Continuous dramatic ease-out over the remaining 10 seconds (0.22 -> 1.0)
+      const u = (t - 0.16) / 0.84;
+      const smoothDecel = 1 - Math.pow(1 - u, 3.15);
+      return 0.22 + 0.78 * smoothDecel;
     }
 
-    function smoothSettleDrumToSlot(targetSlotIndex) {
-      return new Promise((resolve) => {
-        const currentMod = getActiveSlotIndex(drumPosition);
-        if (currentMod === targetSlotIndex) {
-          drumPosition = Math.round(drumPosition);
-          drawRollingDrum();
-          resolve();
-          return;
-        }
-
-        const forwardDiff = ((targetSlotIndex - currentMod) + TOTAL_SLOTS) % TOTAL_SLOTS;
-        const settleSteps = forwardDiff <= 25 ? forwardDiff : forwardDiff - TOTAL_SLOTS;
-        const settleStart = drumPosition;
-        const settleEnd = Math.round(drumPosition) + settleSteps;
-        const settleDuration = Math.min(950, Math.max(320, Math.abs(settleSteps) * 140));
-        const settleStartTime = performance.now();
-
-        function stepSettle(now) {
-          const p = Math.min((now - settleStartTime) / settleDuration, 1);
-          const ease = 1 - Math.pow(1 - p, 3);
-          drumPosition = settleStart + (settleEnd - settleStart) * ease;
-
-          const idx = getActiveSlotIndex(drumPosition);
-          if (idx !== lastTickSlotIndex) {
-            lastTickSlotIndex = idx;
-            playDrumTick(0.1, 0.95);
-            triggerPointerHeartbeatPulse();
-          }
-
-          drawRollingDrum();
-          if (p < 1) {
-            requestAnimationFrame(stepSettle);
-          } else {
-            drumPosition = settleEnd;
-            drawRollingDrum();
-            resolve();
-          }
-        }
-
-        requestAnimationFrame(stepSettle);
-      });
-    }
-
-    function executeDrumSpin(isAdminTest = false) {
+    async function executeDrumSpin(isAdminTest = false) {
       if (isSpinning) return;
       if (!isAdminTest && (paidSpinsRemaining <= 0 || paidTicketUsed)) return;
 
@@ -1660,29 +1592,34 @@
       drumHousing.classList.remove("tension-active");
       updateMainButtonUI();
 
+      // Pick a random unwon slot and claim it atomically BEFORE the drum finishes
+      // so the 12-second roll lands directly on the exact winning slot with zero stop-and-restart.
+      const latestSlots = bufferedRemoteSlots || slots;
+      const unwonIndices = [];
+      for (let i = 0; i < TOTAL_SLOTS; i++) {
+        if (!latestSlots[i].won) unwonIndices.push(i);
+      }
+      const initialChoiceIdx =
+        unwonIndices.length > 0
+          ? unwonIndices[Math.floor(Math.random() * unwonIndices.length)]
+          : Math.floor(Math.random() * TOTAL_SLOTS);
+
+      const claimResult = await claimSlotAtomically(initialChoiceIdx, {
+        playerName: isAdminTest ? "Admin Test" : verifiedPlayerName || "Supporter",
+        ticketRef: isAdminTest ? "ADMIN_TEST" : activeTicketId
+      });
+
+      const finalWinningIdx = claimResult.slotIndex;
+      const winningSlot = finalWinningIdx + 1;
+      const winningPrize = claimResult.prizeName;
+
       const startPos = drumPosition;
-      const extraSlots = chooseTargetSlotOffset();
+      const extraSlots = chooseTargetSlotOffset(finalWinningIdx);
       const targetPos = startPos + extraSlots;
       const startTime = performance.now();
 
-      async function onSpinComplete() {
+      function onSpinComplete() {
         drumPosition = Math.round(targetPos);
-        const landedIdx = getActiveSlotIndex(drumPosition);
-
-        // Atomically claim the landed slot (or nearest available slot if taken concurrently)
-        const claimResult = await claimSlotAtomically(landedIdx, {
-          playerName: isAdminTest ? "Admin Test" : verifiedPlayerName || "Supporter",
-          ticketRef: isAdminTest ? "ADMIN_TEST" : activeTicketId
-        });
-
-        const finalWinningIdx = claimResult.slotIndex;
-        const winningSlot = finalWinningIdx + 1;
-        const winningPrize = claimResult.prizeName;
-
-        // If another player claimed landedIdx mid-spin, smoothly creep/snap onto the atomically claimed slot
-        if (finalWinningIdx !== landedIdx) {
-          await smoothSettleDrumToSlot(finalWinningIdx);
-        }
 
         isSpinning = false;
         spinTensionLevel = 0;
