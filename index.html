@@ -107,6 +107,29 @@
       border-bottom: 22px solid #facc15;
       filter: drop-shadow(0 -4px 8px rgba(0, 0, 0, 0.85));
       pointer-events: none;
+      transition: transform 0.08s ease-out, filter 0.12s ease-out;
+    }
+
+    .centre-marker-top {
+      transition: transform 0.08s ease-out, filter 0.12s ease-out;
+    }
+
+    .centre-marker-top.tick-pulse {
+      transform: translateX(-50%) scale(1.25) translateY(3px);
+      filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.95));
+    }
+
+    .centre-marker-bottom.tick-pulse {
+      transform: translateX(-50%) scale(1.25) translateY(-3px);
+      filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.95));
+    }
+
+    .drum-housing.tension-active {
+      box-shadow:
+        0 18px 46px rgba(0, 0, 0, 0.92),
+        0 0 38px rgba(250, 204, 21, 0.55),
+        inset 0 2px 10px rgba(254, 249, 195, 0.55);
+      border-color: #fef08a;
     }
 
     .spin-cta {
@@ -256,15 +279,15 @@
     <main class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       <!-- Left / Centre Rolling Drum Column -->
       <section class="lg:col-span-7 club-card rounded-3xl p-4 sm:p-6 flex flex-col items-center">
-        <div class="drum-housing w-full mb-4">
+        <div id="drumHousing" class="drum-housing w-full mb-4">
           <div class="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-amber-200/90 px-1 pb-2">
             <span>◄ 50-SLOT ROLLING PRIZE DRUM ►</span>
             <span id="zoomModeLabel" class="text-sky-300">Centre Zoom Lens: Active</span>
           </div>
 
           <div class="drum-canvas-wrap">
-            <div class="centre-marker-top" aria-hidden="true"></div>
-            <div class="centre-marker-bottom" aria-hidden="true"></div>
+            <div id="centreMarkerTop" class="centre-marker-top" aria-hidden="true"></div>
+            <div id="centreMarkerBottom" class="centre-marker-bottom" aria-hidden="true"></div>
             <canvas id="prizeDrumCanvas"></canvas>
           </div>
         </div>
@@ -551,6 +574,8 @@
       set,
       update,
       push,
+      runTransaction,
+      serverTimestamp,
       query,
       limitToLast
     } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
@@ -562,6 +587,8 @@
     const TOTAL_SLOTS = 50;
     const ADMIN_PASSCODE = "bjfc2026";
     const STORAGE_KEY_FALLBACK = "bjfc_bigwheel_drum_50_v1";
+    const SESSION_TICKET_PREFIX = "bjfc_ticket_session_";
+    const SPIN_DURATION_MS = 12000;
 
     const firebaseConfig = {
       apiKey: "AIzaSyCETqsg4Ay-5XeEc2cT9GMA_9eJCKRGeqk",
@@ -670,6 +697,9 @@
     /* =========================================================================
        3. DOM ELEMENT REFERENCES
        ========================================================================= */
+    const drumHousing = document.getElementById("drumHousing");
+    const centreMarkerTop = document.getElementById("centreMarkerTop");
+    const centreMarkerBottom = document.getElementById("centreMarkerBottom");
     const drumCanvas = document.getElementById("prizeDrumCanvas");
     const drumWrap = drumCanvas.parentElement;
     const ctx = drumCanvas.getContext("2d");
@@ -717,15 +747,17 @@
        4. APPLICATION STATE
        ========================================================================= */
     let slots = loadLocalFallbackSlots();
+    let bufferedRemoteSlots = null;
     let drumPosition = 0;
     let isSpinning = false;
+    let spinTensionLevel = 0;
     let zoomLensEnabled = true;
     let soundEnabled = true;
     let isAdminUnlocked = false;
     let lastTickSlotIndex = -1;
     let audioCtx = null;
 
-    // Paid ticket state (Cloudflare Worker + SumUp)
+    // Paid ticket state (isolated per ticket ID in sessionStorage + URL ?ticket=)
     let activeTicketId = "";
     let verifiedPlayerName = "";
     let paidSpinsRemaining = 0;
@@ -733,8 +765,41 @@
     let paidTicketUsed = false;
 
     /* =========================================================================
-       5. LOCAL FALLBACK & NORMALIZATION HELPERS
+       5. PER-TICKET SESSION ISOLATION & LOCAL FALLBACK HELPERS
        ========================================================================= */
+    function getTicketSessionKey(ticketId) {
+      return `${SESSION_TICKET_PREFIX}${ticketId}`;
+    }
+
+    function readTicketSessionState(ticketId) {
+      if (!ticketId) return null;
+      try {
+        const raw = sessionStorage.getItem(getTicketSessionKey(ticketId));
+        return raw ? JSON.parse(raw) : null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function writeTicketSessionState(ticketId, stateObj) {
+      if (!ticketId) return;
+      try {
+        sessionStorage.setItem(
+          getTicketSessionKey(ticketId),
+          JSON.stringify({
+            ticketId,
+            playerName: stateObj.playerName || "",
+            spinsRemaining: Number(stateObj.spinsRemaining) || 0,
+            totalSpins: Number(stateObj.totalSpins) || 0,
+            used: Boolean(stateObj.used),
+            updatedAt: Date.now()
+          })
+        );
+      } catch (err) {
+        // Ignore sessionStorage restrictions
+      }
+    }
+
     function normalizeSlotsData(rawData) {
       const normalized = [];
       for (let i = 0; i < TOTAL_SLOTS; i++) {
@@ -822,10 +887,20 @@
           if (!val) {
             // Seed initial 50 slots into Firebase if database node is empty
             set(prizesRef, DEFAULT_50_SLOTS).catch(() => {});
-            slots = DEFAULT_50_SLOTS.map((s) => ({ ...s }));
+            if (!isSpinning) {
+              slots = DEFAULT_50_SLOTS.map((s) => ({ ...s }));
+            } else {
+              bufferedRemoteSlots = DEFAULT_50_SLOTS.map((s) => ({ ...s }));
+            }
           } else {
-            slots = normalizeSlotsData(val);
-            saveLocalFallbackSlots(slots);
+            const normalized = normalizeSlotsData(val);
+            saveLocalFallbackSlots(normalized);
+            if (isSpinning) {
+              // Buffer incoming updates so active mid-spin animation is never disrupted
+              bufferedRemoteSlots = normalized;
+              return;
+            }
+            slots = normalized;
           }
 
           drawRollingDrum();
@@ -839,23 +914,20 @@
         }
       );
 
-      // Subscribe to recent winners feed at bigwheel/winners
+      // Subscribe to live winners feed at bigwheel/winners
       const winnersQuery = query(ref(db, "bigwheel/winners"), limitToLast(25));
       onValue(
         winnersQuery,
         (snapshot) => {
           const val = snapshot.val();
           if (!val) {
-            liveWinnersList.innerHTML = `
-              <li class="rounded-xl border border-slate-800 bg-slate-950/75 px-3 py-2.5 text-slate-400">
-                No spins recorded yet in this live session. Be the first to spin!
-              </li>
-            `;
+            renderLiveWinners([]);
             return;
           }
-
-          const items = Object.values(val).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-          renderWinnersFeed(items);
+          const items = Object.values(val).sort(
+            (a, b) => (b.clientTimestamp || b.timestamp || 0) - (a.clientTimestamp || a.timestamp || 0)
+          );
+          renderLiveWinners(items);
         },
         () => {
           renderFallbackWinnersNotice();
@@ -866,47 +938,153 @@
     function renderFallbackWinnersNotice() {
       liveWinnersList.innerHTML = `
         <li class="rounded-xl border border-slate-800 bg-slate-950/75 px-3 py-2.5 text-slate-400">
-          View all verified club winners on the
-          <a href="https://www.beighton-juniors-fc.co.uk/the-bigwheel-winners-board" target="_top" class="text-sky-300 underline font-semibold">Beighton Juniors FC Winners Board</a>.
+          View all confirmed winners on the <a href="https://www.beighton-juniors-fc.co.uk/the-bigwheel-winners-board" target="_top" class="text-sky-300 underline">Beighton Juniors FC Winners Board</a>.
         </li>
       `;
     }
 
-    function renderWinnersFeed(items) {
-      liveWinnersList.innerHTML = items
-        .map((w) => {
-          const timeStr = w.timestamp
-            ? new Date(w.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-            : "";
-          return `
-            <li class="rounded-xl border border-slate-700/80 bg-slate-950/85 px-3 py-2 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="font-bold text-white truncate">
-                  #${escapeHtml(String(w.slotNumber || "?"))} • ${escapeHtml(String(w.prizeName || "Prize"))}
-                </div>
-                <div class="text-[11px] text-slate-400 truncate">
-                  ${escapeHtml(String(w.playerName || "Supporter"))} ${timeStr ? `• ${timeStr}` : ""}
-                </div>
+    function renderLiveWinners(winners) {
+      if (!winners.length) {
+        liveWinnersList.innerHTML = `
+          <li class="rounded-xl border border-slate-800 bg-slate-950/75 px-3 py-2.5 text-slate-400">
+            No winners recorded yet in this feed — be the first to spin!
+          </li>
+        `;
+        return;
+      }
+
+      liveWinnersList.innerHTML = winners
+        .map(
+          (w) => `
+          <li class="rounded-xl border border-slate-700/80 bg-slate-950/85 px-3 py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-bold text-white truncate">
+                #${escapeHtml(String(w.slotNumber || "?"))} • ${escapeHtml(String(w.prizeName || "Prize"))}
               </div>
-              <span class="shrink-0 rounded-full bg-yellow-400/15 border border-yellow-400/50 px-2 py-0.5 text-[10px] font-extrabold text-yellow-200">
-                WON
-              </span>
-            </li>
-          `;
-        })
+              <div class="text-[11px] text-slate-400 truncate">
+                ${escapeHtml(String(w.playerName || "Supporter"))}
+              </div>
+            </div>
+            <span class="shrink-0 rounded-full border border-emerald-500/40 bg-emerald-950/80 px-2 py-0.5 text-[10px] font-extrabold text-emerald-300">
+              WON
+            </span>
+          </li>
+        `
+        )
         .join("");
     }
 
-    async function persistSlotWonInFirebase(slotIndex) {
-      slots[slotIndex].won = true;
+    function flushBufferedRemoteSlots() {
+      if (!bufferedRemoteSlots) return;
+      slots = bufferedRemoteSlots;
+      bufferedRemoteSlots = null;
       saveLocalFallbackSlots(slots);
-
-      if (!db) return;
-      try {
-        await update(ref(db, `bigwheel/prizes/${slotIndex}`), { won: true });
-      } catch (err) {
-        console.warn("Could not update slot won status in Firebase (using local fallback):", err);
+      drawRollingDrum();
+      if (isAdminUnlocked) {
+        render50AdminGrid();
       }
+    }
+
+    function findNearestAvailableSlot(preferredIndex, currentSlots) {
+      if (currentSlots[preferredIndex] && !currentSlots[preferredIndex].won) {
+        return preferredIndex;
+      }
+      for (let offset = 1; offset < TOTAL_SLOTS; offset++) {
+        const forwardIdx = (preferredIndex + offset) % TOTAL_SLOTS;
+        if (currentSlots[forwardIdx] && !currentSlots[forwardIdx].won) {
+          return forwardIdx;
+        }
+        const backwardIdx = (preferredIndex - offset + TOTAL_SLOTS) % TOTAL_SLOTS;
+        if (currentSlots[backwardIdx] && !currentSlots[backwardIdx].won) {
+          return backwardIdx;
+        }
+      }
+      return -1;
+    }
+
+    async function claimSlotAtomically(preferredIndex, claimerMeta) {
+      // Use buffered latest snapshot if available so local check reflects concurrent claims
+      const workingSlots = bufferedRemoteSlots || slots;
+
+      if (!db) {
+        const fallbackIdx = findNearestAvailableSlot(preferredIndex, workingSlots);
+        const finalIdx = fallbackIdx >= 0 ? fallbackIdx : preferredIndex;
+        slots[finalIdx].won = true;
+        saveLocalFallbackSlots(slots);
+        return {
+          slotIndex: finalIdx,
+          prizeName: slots[finalIdx].name
+        };
+      }
+
+      // Build candidate order starting with preferredIndex then nearest outward slots
+      const candidateOrder = [preferredIndex];
+      for (let offset = 1; offset < TOTAL_SLOTS; offset++) {
+        candidateOrder.push((preferredIndex + offset) % TOTAL_SLOTS);
+        candidateOrder.push((preferredIndex - offset + TOTAL_SLOTS) % TOTAL_SLOTS);
+      }
+
+      for (const candidateIdx of candidateOrder) {
+        const latestSnapshotView = bufferedRemoteSlots || slots;
+        if (latestSnapshotView[candidateIdx]?.won) {
+          continue;
+        }
+
+        try {
+          const slotRef = ref(db, `bigwheel/prizes/${candidateIdx}`);
+          const txResult = await runTransaction(slotRef, (currentData) => {
+            const baseObj =
+              currentData && typeof currentData === "object"
+                ? currentData
+                : { name: DEFAULT_50_SLOTS[candidateIdx].name, won: false };
+
+            if (baseObj.won === true) {
+              // Abort transaction so another concurrent player's win is never overwritten
+              return;
+            }
+
+            return {
+              ...baseObj,
+              won: true,
+              wonBy: claimerMeta.playerName || "Supporter",
+              ticketRef: claimerMeta.ticketRef || "ADMIN_TEST",
+              wonAt: Date.now()
+            };
+          });
+
+          if (txResult.committed && txResult.snapshot.exists()) {
+            const claimedData = txResult.snapshot.val();
+            const claimedName = String(claimedData.name || slots[candidateIdx].name);
+            slots[candidateIdx] = {
+              ...slots[candidateIdx],
+              name: claimedName,
+              won: true
+            };
+            if (bufferedRemoteSlots && bufferedRemoteSlots[candidateIdx]) {
+              bufferedRemoteSlots[candidateIdx] = {
+                ...bufferedRemoteSlots[candidateIdx],
+                name: claimedName,
+                won: true
+              };
+            }
+            saveLocalFallbackSlots(slots);
+            return {
+              slotIndex: candidateIdx,
+              prizeName: claimedName
+            };
+          }
+        } catch (txErr) {
+          console.warn(`Atomic transaction retry on slot #${candidateIdx + 1}:`, txErr);
+        }
+      }
+
+      // If all 50 slots were claimed simultaneously in this round, settle cleanly on preferredIndex
+      slots[preferredIndex].won = true;
+      saveLocalFallbackSlots(slots);
+      return {
+        slotIndex: preferredIndex,
+        prizeName: slots[preferredIndex].name
+      };
     }
 
     async function logWinToFirebase({ playerName, prizeName, slotNumber, ticketRef }) {
@@ -917,7 +1095,9 @@
           playerName: playerName || "Supporter",
           prizeName,
           slotNumber,
-          timestamp: Date.now(),
+          timestamp: serverTimestamp(),
+          clientTimestamp: Date.now(),
+          ticketId: ticketRef || "ADMIN_TEST",
           ticketRef: ticketRef ? `${ticketRef.slice(0, 14)}...` : "ADMIN_TEST"
         });
       } catch (err) {
@@ -944,6 +1124,7 @@
       }
 
       activeTicketId = ticket;
+      const cachedSession = readTicketSessionState(ticket);
       ticketStatusBadge.classList.remove("hidden");
       ticketStatusBadge.textContent = "VERIFYING TICKET...";
       statusMessageText.textContent = "Verifying your SumUp charity ticket...";
@@ -956,24 +1137,55 @@
         const data = await res.json();
 
         if (data && data.valid) {
-          paidSpinsRemaining = Math.max(1, Number(data.spinsRemaining) || 1);
-          paidTotalSpins = Math.max(paidSpinsRemaining, Number(data.totalSpins) || paidSpinsRemaining);
-          verifiedPlayerName = String(data.playerName || "").trim();
-          paidTicketUsed = false;
+          const serverRemaining = Math.max(1, Number(data.spinsRemaining) || 1);
+          const serverTotal = Math.max(serverRemaining, Number(data.totalSpins) || serverRemaining);
 
-          ticketStatusBadge.className =
-            "rounded-full border border-emerald-400 bg-emerald-950/85 px-3 py-1.5 text-xs font-extrabold tracking-wide text-emerald-200";
-          ticketStatusBadge.textContent =
-            paidSpinsRemaining === 1
-              ? "1 PAID SPIN READY"
-              : `${paidSpinsRemaining} PAID SPINS READY`;
+          // Respect local per-ticket session count if lower (prevents double-spend on rapid reload)
+          if (cachedSession && cachedSession.ticketId === ticket) {
+            paidSpinsRemaining = cachedSession.used
+              ? 0
+              : Math.min(serverRemaining, Math.max(0, Number(cachedSession.spinsRemaining)));
+            paidTotalSpins = Math.max(serverTotal, Number(cachedSession.totalSpins) || serverTotal);
+            paidTicketUsed = paidSpinsRemaining <= 0;
+          } else {
+            paidSpinsRemaining = serverRemaining;
+            paidTotalSpins = serverTotal;
+            paidTicketUsed = false;
+          }
 
-          trackAnalyticsEvent("ticket_verified", {
-            spins: paidSpinsRemaining
+          verifiedPlayerName = String(data.playerName || cachedSession?.playerName || "").trim();
+          writeTicketSessionState(ticket, {
+            playerName: verifiedPlayerName,
+            spinsRemaining: paidSpinsRemaining,
+            totalSpins: paidTotalSpins,
+            used: paidTicketUsed
           });
+
+          if (!paidTicketUsed && paidSpinsRemaining > 0) {
+            ticketStatusBadge.className =
+              "rounded-full border border-emerald-400 bg-emerald-950/85 px-3 py-1.5 text-xs font-extrabold tracking-wide text-emerald-200";
+            ticketStatusBadge.textContent =
+              paidSpinsRemaining === 1
+                ? "1 PAID SPIN READY"
+                : `${paidSpinsRemaining} PAID SPINS READY`;
+
+            trackAnalyticsEvent("ticket_verified", {
+              spins: paidSpinsRemaining
+            });
+          } else {
+            ticketStatusBadge.className =
+              "rounded-full border border-rose-400/75 bg-rose-950/80 px-3 py-1.5 text-xs font-extrabold tracking-wide text-rose-200";
+            ticketStatusBadge.textContent = "TICKET USED";
+          }
         } else {
           paidSpinsRemaining = 0;
           paidTicketUsed = data && data.reason === "already_used";
+          writeTicketSessionState(ticket, {
+            playerName: verifiedPlayerName,
+            spinsRemaining: 0,
+            totalSpins: paidTotalSpins,
+            used: true
+          });
           ticketStatusBadge.className =
             "rounded-full border border-rose-400/75 bg-rose-950/80 px-3 py-1.5 text-xs font-extrabold tracking-wide text-rose-200";
           ticketStatusBadge.textContent = paidTicketUsed ? "TICKET USED" : "UNPAID TICKET";
@@ -1045,7 +1257,7 @@
     }
 
     /* =========================================================================
-       8. WEB AUDIO MECHANICAL DRUM TICKS & FANFARE
+       8. WEB AUDIO SOUND EFFECTS & POINTER PULSE
        ========================================================================= */
     function ensureAudioContext() {
       if (!soundEnabled) return null;
@@ -1060,7 +1272,7 @@
       return audioCtx;
     }
 
-    function playDrumTick(velocityFactor = 0.5) {
+    function playDrumTick(velocityFactor = 0.5, tension = 0) {
       if (!soundEnabled) return;
       const ctxAudio = ensureAudioContext();
       if (!ctxAudio) return;
@@ -1069,21 +1281,37 @@
         const now = ctxAudio.currentTime;
         const osc = ctxAudio.createOscillator();
         const gain = ctxAudio.createGain();
-        osc.type = "triangle";
-        const baseFreq = 520 + Math.min(1, velocityFactor) * 340;
-        osc.frequency.setValueAtTime(baseFreq, now);
-        osc.frequency.exponentialRampToValueAtTime(190, now + 0.032);
+        // Shift from crisp high tick during fast spin to deeper, resonant click during final suspense crawl
+        osc.type = tension > 0.35 ? "sine" : "triangle";
+        const startFreq =
+          tension > 0.35
+            ? 440 - tension * 150
+            : 540 + Math.min(1, velocityFactor) * 360;
+        const endFreq = tension > 0.35 ? 115 : 190;
+        const tickDuration = tension > 0.35 ? 0.065 : 0.035;
+        const peakGain = tension > 0.35 ? 0.13 : 0.08;
 
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+        osc.frequency.setValueAtTime(startFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(endFreq, now + tickDuration);
+
+        gain.gain.setValueAtTime(peakGain, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + tickDuration + 0.01);
 
         osc.connect(gain);
         gain.connect(ctxAudio.destination);
         osc.start(now);
-        osc.stop(now + 0.04);
+        osc.stop(now + tickDuration + 0.015);
       } catch (err) {
         // Ignore blocked audio
       }
+    }
+
+    function triggerPointerHeartbeatPulse() {
+      centreMarkerTop.classList.remove("tick-pulse");
+      centreMarkerBottom.classList.remove("tick-pulse");
+      void centreMarkerTop.offsetWidth;
+      centreMarkerTop.classList.add("tick-pulse");
+      centreMarkerBottom.classList.add("tick-pulse");
     }
 
     function playWinFanfare() {
@@ -1092,22 +1320,23 @@
       if (!ctxAudio) return;
 
       try {
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        notes.forEach((freq, idx) => {
-          const now = ctxAudio.currentTime + idx * 0.095;
+        // Celebratory major chord fanfare on landing
+        const chordNotes = [523.25, 659.25, 783.99, 1046.5];
+        chordNotes.forEach((freq, idx) => {
+          const now = ctxAudio.currentTime + idx * 0.085;
           const osc = ctxAudio.createOscillator();
           const gain = ctxAudio.createGain();
-          osc.type = "sine";
+          osc.type = idx === 3 ? "triangle" : "sine";
           osc.frequency.setValueAtTime(freq, now);
 
           gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(0.11, now + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          gain.gain.linearRampToValueAtTime(0.12, now + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
 
           osc.connect(gain);
           gain.connect(ctxAudio.destination);
           osc.start(now);
-          osc.stop(now + 0.3);
+          osc.stop(now + 0.48);
         });
       } catch (err) {
         // Ignore blocked audio
@@ -1282,13 +1511,25 @@
         const lensY = 12;
 
         ctx.save();
-        ctx.strokeStyle = "#facc15";
-        ctx.lineWidth = 3;
+        if (spinTensionLevel > 0) {
+          const pulseWave = 0.5 + 0.5 * Math.sin(performance.now() * 0.014);
+          ctx.shadowColor = `rgba(250, 204, 21, ${(0.45 + 0.5 * pulseWave) * spinTensionLevel})`;
+          ctx.shadowBlur = 16 + 18 * spinTensionLevel * pulseWave;
+          ctx.strokeStyle = pulseWave > 0.5 ? "#fef08a" : "#f59e0b";
+          ctx.lineWidth = 3 + 1.5 * spinTensionLevel;
+        } else {
+          ctx.strokeStyle = "#facc15";
+          ctx.lineWidth = 3;
+        }
         ctx.beginPath();
         ctx.roundRect(lensX, lensY, lensW, lensH, 16);
         ctx.stroke();
 
-        ctx.fillStyle = "rgba(254, 240, 138, 0.07)";
+        const fillAlpha =
+          spinTensionLevel > 0
+            ? 0.08 + 0.1 * spinTensionLevel * (0.5 + 0.5 * Math.sin(performance.now() * 0.014))
+            : 0.07;
+        ctx.fillStyle = `rgba(254, 240, 138, ${fillAlpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.roundRect(lensX, lensY, lensW, lensH, 16);
         ctx.fill();
@@ -1311,12 +1552,13 @@
     }
 
     /* =========================================================================
-       10. SPIN EXECUTION (PAID TICKET OR ADMIN TEST SPIN)
+       10. DRAMATIC 12-SECOND SPIN EXECUTION & ATOMIC CLAIM SETTLEMENT
        ========================================================================= */
     function chooseTargetSlotOffset() {
+      const latestSlots = bufferedRemoteSlots || slots;
       const unwonIndices = [];
       for (let i = 0; i < TOTAL_SLOTS; i++) {
-        if (!slots[i].won) unwonIndices.push(i);
+        if (!latestSlots[i].won) unwonIndices.push(i);
       }
       const chosenIdx =
         unwonIndices.length > 0
@@ -1325,7 +1567,89 @@
 
       const currentMod = getActiveSlotIndex(drumPosition);
       const forwardSteps = ((chosenIdx - currentMod) + TOTAL_SLOTS) % TOTAL_SLOTS;
-      return TOTAL_SLOTS * (3 + Math.floor(Math.random() * 2)) + forwardSteps;
+      // 7 full 50-slot revolutions + forwardSteps for a rich 12-second theatrical roll
+      return TOTAL_SLOTS * 7 + forwardSteps;
+    }
+
+    /**
+     * Multi-stage 12-second deceleration curve:
+     * - Stage 1 (0.00 -> 0.21, ~2.5s): Fast initial burst acceleration
+     * - Stage 2 (0.21 -> 0.50, ~3.5s): Steady high-energy cruising
+     * - Stage 3 (0.50 -> 0.75, ~3.0s): Gradual slowdown
+     * - Stage 4 (0.75 -> 1.00, ~3.0s): Ultra-suspenseful final tick-by-tick crawl with subtle micro-creep
+     */
+    function evaluateDramaticSpinProgress(t) {
+      if (t <= 0) return 0;
+      if (t >= 1) return 1;
+
+      if (t < 0.2083) {
+        // Stage 1: Smooth fast launch (0 -> 0.28 of total travel)
+        const u = t / 0.2083;
+        return 0.28 * (u * u * (2.2 - 1.2 * u));
+      }
+
+      if (t < 0.5) {
+        // Stage 2: High-energy cruising (0.28 -> 0.72 of total travel)
+        const u = (t - 0.2083) / (0.5 - 0.2083);
+        return 0.28 + 0.44 * u;
+      }
+
+      if (t < 0.75) {
+        // Stage 3: Gradual deceleration (0.72 -> 0.935 of total travel)
+        const u = (t - 0.5) / 0.25;
+        const eased = 1 - Math.pow(1 - u, 2.4);
+        return 0.72 + 0.215 * eased;
+      }
+
+      // Stage 4: Final 3.0 seconds ultra-suspenseful crawl across the last ~3-4 slots (0.935 -> 1.0)
+      const u = (t - 0.75) / 0.25;
+      const quintCrawl = 1 - Math.pow(1 - u, 4.4);
+      // Subtle micro-creep ripple that slows each slot edge right before the final click
+      const microCreep = Math.sin(u * Math.PI * 3) * 0.0022 * (1 - u);
+      return Math.min(1, 0.935 + 0.065 * quintCrawl + microCreep);
+    }
+
+    function smoothSettleDrumToSlot(targetSlotIndex) {
+      return new Promise((resolve) => {
+        const currentMod = getActiveSlotIndex(drumPosition);
+        if (currentMod === targetSlotIndex) {
+          drumPosition = Math.round(drumPosition);
+          drawRollingDrum();
+          resolve();
+          return;
+        }
+
+        const forwardDiff = ((targetSlotIndex - currentMod) + TOTAL_SLOTS) % TOTAL_SLOTS;
+        const settleSteps = forwardDiff <= 25 ? forwardDiff : forwardDiff - TOTAL_SLOTS;
+        const settleStart = drumPosition;
+        const settleEnd = Math.round(drumPosition) + settleSteps;
+        const settleDuration = Math.min(950, Math.max(320, Math.abs(settleSteps) * 140));
+        const settleStartTime = performance.now();
+
+        function stepSettle(now) {
+          const p = Math.min((now - settleStartTime) / settleDuration, 1);
+          const ease = 1 - Math.pow(1 - p, 3);
+          drumPosition = settleStart + (settleEnd - settleStart) * ease;
+
+          const idx = getActiveSlotIndex(drumPosition);
+          if (idx !== lastTickSlotIndex) {
+            lastTickSlotIndex = idx;
+            playDrumTick(0.1, 0.95);
+            triggerPointerHeartbeatPulse();
+          }
+
+          drawRollingDrum();
+          if (p < 1) {
+            requestAnimationFrame(stepSettle);
+          } else {
+            drumPosition = settleEnd;
+            drawRollingDrum();
+            resolve();
+          }
+        }
+
+        requestAnimationFrame(stepSettle);
+      });
     }
 
     function executeDrumSpin(isAdminTest = false) {
@@ -1334,23 +1658,42 @@
 
       ensureAudioContext();
       isSpinning = true;
+      spinTensionLevel = 0;
+      drumHousing.classList.remove("tension-active");
       updateMainButtonUI();
 
       const startPos = drumPosition;
       const extraSlots = chooseTargetSlotOffset();
       const targetPos = startPos + extraSlots;
-      const duration = 4300;
       const startTime = performance.now();
 
       async function onSpinComplete() {
         drumPosition = Math.round(targetPos);
+        const landedIdx = getActiveSlotIndex(drumPosition);
+
+        // Atomically claim the landed slot (or nearest available slot if taken concurrently)
+        const claimResult = await claimSlotAtomically(landedIdx, {
+          playerName: isAdminTest ? "Admin Test" : verifiedPlayerName || "Supporter",
+          ticketRef: isAdminTest ? "ADMIN_TEST" : activeTicketId
+        });
+
+        const finalWinningIdx = claimResult.slotIndex;
+        const winningSlot = finalWinningIdx + 1;
+        const winningPrize = claimResult.prizeName;
+
+        // If another player claimed landedIdx mid-spin, smoothly creep/snap onto the atomically claimed slot
+        if (finalWinningIdx !== landedIdx) {
+          await smoothSettleDrumToSlot(finalWinningIdx);
+        }
+
         isSpinning = false;
+        spinTensionLevel = 0;
+        drumHousing.classList.remove("tension-active");
+        centreMarkerTop.classList.remove("tick-pulse");
+        centreMarkerBottom.classList.remove("tick-pulse");
 
-        const winningIdx = getActiveSlotIndex(drumPosition);
-        const winningSlot = winningIdx + 1;
-        const winningPrize = slots[winningIdx].name;
-
-        await persistSlotWonInFirebase(winningIdx);
+        // Apply any buffered remote slot updates cleanly now that the spin has settled
+        flushBufferedRemoteSlots();
         drawRollingDrum();
         playWinFanfare();
 
@@ -1372,9 +1715,16 @@
                 : `${paidSpinsRemaining} PAID SPINS LEFT`;
           }
 
+          writeTicketSessionState(activeTicketId, {
+            playerName: verifiedPlayerName,
+            spinsRemaining: paidSpinsRemaining,
+            totalSpins: paidTotalSpins,
+            used: paidTicketUsed
+          });
+
           updateMainButtonUI();
 
-          // Log win to Firebase RTDB + notify Cloudflare Worker (/winner-email)
+          // Log win to Firebase RTDB via unique push() + notify Cloudflare Worker (/winner-email)
           logWinToFirebase({
             playerName: verifiedPlayerName || "Supporter",
             prizeName: winningPrize,
@@ -1419,18 +1769,35 @@
 
       function animate(now) {
         const elapsed = now - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3.6);
+        const progress = Math.min(elapsed / SPIN_DURATION_MS, 1);
+        const eased = evaluateDramaticSpinProgress(progress);
+
+        // Activate pulsing golden tension glow during the final 3.5 seconds (~last 29% of 12s)
+        const remainingMs = Math.max(0, SPIN_DURATION_MS - elapsed);
+        if (remainingMs <= 3500) {
+          spinTensionLevel = Math.min(1, (3500 - remainingMs) / 3500);
+          drumHousing.classList.add("tension-active");
+        } else {
+          spinTensionLevel = 0;
+        }
 
         drumPosition = startPos + (targetPos - startPos) * eased;
 
         const currentSlotIdx = getActiveSlotIndex(drumPosition);
         if (currentSlotIdx !== lastTickSlotIndex) {
           lastTickSlotIndex = currentSlotIdx;
-          playDrumTick(1 - progress);
+          playDrumTick(1 - progress, spinTensionLevel);
+          if (spinTensionLevel > 0.1) {
+            triggerPointerHeartbeatPulse();
+          }
         }
 
         drawRollingDrum();
+
+        if (remainingMs <= 3500 && progress < 1) {
+          const secsLeft = (remainingMs / 1000).toFixed(1);
+          pointerStatusTag.textContent = `FINAL SUSPENSE (${secsLeft}s)...`;
+        }
 
         if (progress < 1) {
           requestAnimationFrame(animate);
