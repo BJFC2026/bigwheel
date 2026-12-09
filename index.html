@@ -817,7 +817,6 @@
     const winnerModalTitle = document.getElementById("winnerModalTitle");
     const winnerModalTally = document.getElementById("winnerModalTally");
     const winnerTicketNote = document.getElementById("winnerTicketNote");
-    const modalPayAgainLink = document.getElementById("modalPayAgainLink");
     const closeWinnerBtn = document.getElementById("closeWinnerBtn");
 
     /* =========================================================================
@@ -1328,7 +1327,6 @@
             lines.push(currentLine);
             currentLine = word;
           } else {
-            // Single very long word fallback
             lines.push(word.slice(0, 14) + "…");
             currentLine = "";
           }
@@ -1340,7 +1338,6 @@
         lines.push(currentLine);
       }
 
-      // If more words remained after maxLines, append ellipsis on last line
       if (lines.length === maxLines && words.join(" ").length > lines.join(" ").length) {
         let last = lines[maxLines - 1];
         while (last.length > 3 && context.measureText(`${last}…`).width > maxWidth) {
@@ -1361,7 +1358,6 @@
       const y = -cardH / 2;
       const radius = 14;
 
-      // Card background gradient
       const palette = CARD_PALETTE[slot.index % CARD_PALETTE.length];
       const grad = ctx.createLinearGradient(0, y, 0, y + cardH);
       if (slot.won) {
@@ -1376,7 +1372,6 @@
       ctx.fillStyle = grad;
       ctx.fill();
 
-      // Border
       ctx.lineWidth = isHighlighted ? 3.5 : 1.75;
       ctx.strokeStyle = isHighlighted
         ? "#facc15"
@@ -1385,7 +1380,6 @@
         : "rgba(255, 255, 255, 0.35)";
       ctx.stroke();
 
-      // Slot number pill at top
       ctx.fillStyle = isHighlighted ? "#facc15" : "rgba(2, 6, 23, 0.7)";
       roundRectPath(ctx, -32, y + 12, 64, 24, 12);
       ctx.fill();
@@ -1396,7 +1390,6 @@
       ctx.fillStyle = isHighlighted ? "#090d1f" : "#fef08a";
       ctx.fillText(`#${slot.index + 1}`, 0, y + 24);
 
-      // Wrapped multi-line prize text in middle
       const maxTextWidth = cardW - 22;
       ctx.font = "800 14.5px system-ui, -apple-system, sans-serif";
       ctx.fillStyle = slot.won ? "#94a3b8" : "#ffffff";
@@ -1409,7 +1402,6 @@
         ctx.fillText(line, 0, startTextY + idx * lineHeight);
       });
 
-      // WON stamp if already claimed
       if (slot.won) {
         ctx.fillStyle = "rgba(239, 68, 68, 0.9)";
         roundRectPath(ctx, -36, y + cardH - 36, 72, 22, 8);
@@ -1458,7 +1450,6 @@
       const centreSlot = slots[centreSlotIdx];
       centreReadout.textContent = `Centre Slot: #${centreSlot.index + 1} — ${centreSlot.label}${centreSlot.won ? " (WON)" : ""}`;
 
-      // Draw visible cards around centre
       const visibleRadius = Math.ceil(width / cardSpacing / 2) + 2;
       const renderQueue = [];
 
@@ -1485,7 +1476,6 @@
         });
       }
 
-      // Draw outer cards first, centre card last so zoom lens overlaps cleanly
       renderQueue.sort((a, b) => a.zOrder - b.zOrder);
       for (const item of renderQueue) {
         drawSingleDrumCard(
@@ -1499,7 +1489,6 @@
         );
       }
 
-      // Side vignette shadows for cylindrical 3D drum depth
       const leftShade = ctx.createLinearGradient(0, 0, width * 0.16, 0);
       leftShade.addColorStop(0, "rgba(2, 5, 14, 0.92)");
       leftShade.addColorStop(1, "rgba(2, 5, 14, 0)");
@@ -1544,7 +1533,6 @@
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = "triangle";
-        // Deeper, punchier tick near the finish
         osc.frequency.setValueAtTime(progressRatio > 0.72 ? 320 : 520, now);
         osc.frequency.exponentialRampToValueAtTime(110, now + 0.045);
 
@@ -1721,11 +1709,6 @@
         e.preventDefault();
         navigateToExternalUrl(`${WORKER_BASE_URL}/pay`);
       });
-    });
-
-    modalPayAgainLink.addEventListener("click", (e) => {
-      e.preventDefault();
-      navigateToExternalUrl(`${WORKER_BASE_URL}/pay`);
     });
 
     window.addEventListener("resize", drawDrum);
