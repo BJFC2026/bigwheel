@@ -3,170 +3,382 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>The Big Wheel — 20-Prize TV Studio Drum</title>
+  <title>The Big Wheel — 50-Prize TV Studio Wheel</title>
   <style>
+    /* =========================================================================
+       1. 1980s TV STUDIO PALETTE & LAYOUT
+       ========================================================================= */
     :root {
-      --bg-deep: #050814;
+      --bg-void: #03050c;
+      --bg-studio: #090e21;
       --gold-light: #fef08a;
       --gold-mid: #facc15;
       --gold-dark: #ca8a04;
       --red-bright: #ef4444;
-      --red-dark: #991b1b;
+      --red-dark: #7f1d1d;
+      --cyan-led: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     html, body {
-      width: 100%; height: 100%; overflow: hidden;
-      background: radial-gradient(circle at 50% 42%, #172554 0%, #090d1f 55%, #03050c 100%);
-      color: #f8fafc;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #172554 0%, #090e21 58%, #03050c 100%);
+      color: var(--text-main);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     .app-shell {
-      position: relative; width: 100%; height: 100%;
-      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
       padding: 10px 14px 12px;
       overflow: hidden;
     }
 
     /* Top Studio Bar */
     .top-bar {
-      width: 100%; max-width: 960px; z-index: 20;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-      background: rgba(11, 19, 43, 0.88);
-      border: 2px solid rgba(250, 204, 21, 0.45);
-      border-radius: 14px; padding: 7px 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      width: 100%;
+      max-width: 1080px;
+      z-index: 25;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(10, 16, 38, 0.92);
+      border: 2px solid rgba(250, 204, 21, 0.5);
+      border-radius: 14px;
+      padding: 7px 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
     }
+
     body.is-zoomed .top-bar {
-      transform: translateY(-130%);
+      transform: translateY(-135%);
       opacity: 0;
       pointer-events: none;
     }
 
-    .brand-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .brand-title {
       font-family: Impact, "Arial Black", sans-serif;
-      font-size: clamp(1.05rem, 2.4vw, 1.45rem);
+      font-size: clamp(1.05rem, 2.3vw, 1.45rem);
       letter-spacing: 1px;
       color: var(--gold-light);
-      text-shadow: 0 2px 0 #78350f, 0 0 14px rgba(250, 204, 21, 0.45);
+      text-shadow: 0 2px 0 #78350f, 0 0 16px rgba(250, 204, 21, 0.45);
     }
 
     .status-pill {
-      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.5px;
-      padding: 3px 9px; border-radius: 999px;
-      background: rgba(15, 23, 42, 0.9);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.45px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
       border: 1px solid rgba(148, 163, 184, 0.4);
       color: #cbd5e1;
-      display: inline-flex; align-items: center; gap: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
-    .status-pill.live { border-color: #22c55e; color: #86efac; background: rgba(20, 83, 45, 0.45); }
-    .status-pill.admin { border-color: #facc15; color: #fef08a; background: rgba(113, 63, 18, 0.55); }
-    .status-pill.ticket { border-color: #38bdf8; color: #bae6fd; background: rgba(12, 74, 110, 0.6); }
 
-    .controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .status-pill.live {
+      border-color: #22c55e;
+      color: #86efac;
+      background: rgba(20, 83, 45, 0.45);
+    }
+
+    .status-pill.admin {
+      border-color: #facc15;
+      color: #fef08a;
+      background: rgba(113, 63, 18, 0.58);
+    }
+
+    .status-pill.ticket {
+      border-color: #38bdf8;
+      color: #bae6fd;
+      background: rgba(12, 74, 110, 0.62);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
     .btn-sm {
-      padding: 6px 10px; border-radius: 9px; font-size: 0.76rem; font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 0.75rem;
+      font-weight: 800;
       border: 1.5px solid rgba(250, 204, 21, 0.55);
-      background: rgba(30, 41, 59, 0.9); color: #fef08a;
-      cursor: pointer; transition: transform 0.12s ease, background 0.15s ease;
+      background: rgba(30, 41, 59, 0.92);
+      color: var(--gold-light);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
     }
-    .btn-sm:hover:not(:disabled) { background: rgba(250, 204, 21, 0.22); transform: translateY(-1px); }
-    .btn-sm:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-sm.active-toggle { background: rgba(22, 163, 74, 0.3); border-color: #4ade80; color: #bbf7d0; }
 
-    /* Admin Unlock Bar (only shown on ?view=admin) */
+    .btn-sm:hover:not(:disabled) {
+      background: rgba(250, 204, 21, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .btn-sm:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-sm.active-toggle {
+      background: rgba(22, 163, 74, 0.32);
+      border-color: #4ade80;
+      color: #bbf7d0;
+    }
+
+    /* Admin Unlock Bar */
     .admin-bar {
-      display: none; width: 100%; max-width: 960px; z-index: 20;
-      align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
-      background: rgba(120, 53, 15, 0.45); border: 1.5px solid #facc15;
-      border-radius: 12px; padding: 6px 12px; font-size: 0.82rem;
-    }
-    .admin-bar.visible { display: flex; }
-    body.is-zoomed .admin-bar { display: none !important; }
-    .admin-bar input {
-      width: 110px; padding: 5px 8px; border-radius: 7px; border: 1.5px solid #facc15;
-      background: #020617; color: #fff; text-align: center; font-weight: 800; letter-spacing: 2px;
+      display: none;
+      width: 100%;
+      max-width: 1080px;
+      z-index: 25;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(120, 53, 15, 0.48);
+      border: 1.5px solid #facc15;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
     }
 
-    /* Live Winners Ticker Banner */
+    .admin-bar.visible {
+      display: flex;
+    }
+
+    body.is-zoomed .admin-bar {
+      display: none !important;
+    }
+
+    .admin-bar input {
+      width: 112px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1.5px solid #facc15;
+      background: #020617;
+      color: #fff;
+      text-align: center;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    /* Live Winners & Closest-Slot Ticker */
     .ticker-bar {
-      width: 100%; max-width: 960px; z-index: 15;
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-      font-size: 0.78rem; color: #e2e8f0;
-      background: rgba(2, 6, 23, 0.72); border: 1px solid rgba(250, 204, 21, 0.25);
-      border-radius: 999px; padding: 4px 14px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      width: 100%;
+      max-width: 1080px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: #e2e8f0;
+      background: rgba(2, 6, 23, 0.78);
+      border: 1px solid rgba(250, 204, 21, 0.3);
+      border-radius: 999px;
+      padding: 5px 14px;
       transition: opacity 0.4s ease;
     }
-    body.is-zoomed .ticker-bar { opacity: 0; pointer-events: none; }
 
-    /* Center Stage & Camera Zoom Wrapper */
+    body.is-zoomed .ticker-bar {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .ticker-scroll {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .closest-chip {
+      flex-shrink: 0;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      font-weight: 800;
+      font-size: 0.72rem;
+    }
+
+    /* Center Stage & Dynamic Prize-Tracking Camera */
     .stage-viewport {
-      position: relative; flex: 1 1 auto; width: 100%;
-      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       overflow: hidden;
     }
 
     .wheel-stage {
       position: relative;
-      height: min(68vh, 640px);
+      height: min(68vh, 650px);
       width: auto;
-      aspect-ratio: 760 / 820;
+      aspect-ratio: 820 / 820;
       max-width: 94vw;
-      display: flex; align-items: center; justify-content: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       transform-origin: 50% 50%;
+      transform: translate3d(0px, 0px, 0px) scale(1);
       transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
 
-    canvas#wheelCanvas {
-      width: 100%; height: 100%; display: block;
-      filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.85));
+    /* During active spin, JS updates transform directly each frame for smooth prize tracking */
+    body.is-zoomed .wheel-stage {
+      transition: none;
     }
 
-    /* Broadcast TV Overlay during Zoom Spin */
-    .broadcast-overlay {
-      pointer-events: none; position: fixed; inset: 0; z-index: 30;
-      opacity: 0; transition: opacity 0.5s ease;
-      background: radial-gradient(circle at 50% 50%, transparent 52%, rgba(2, 4, 12, 0.72) 100%);
+    canvas#wheelCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.88));
     }
-    body.is-zoomed .broadcast-overlay { opacity: 1; }
+
+    /* Broadcast Vignette & Live Bug during Zoom */
+    .broadcast-overlay {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      background: radial-gradient(circle at 50% 50%, transparent 46%, rgba(2, 4, 12, 0.78) 100%);
+    }
+
+    body.is-zoomed .broadcast-overlay {
+      opacity: 1;
+    }
 
     .live-bug {
-      position: fixed; top: 16px; left: 16px; z-index: 35;
-      display: flex; align-items: center; gap: 8px;
-      padding: 6px 12px; border-radius: 8px;
-      background: rgba(153, 27, 27, 0.92); border: 2px solid #fef08a;
-      color: #fff; font-family: Impact, "Arial Black", sans-serif;
-      font-size: 0.92rem; letter-spacing: 1.2px;
-      opacity: 0; transform: translateY(-10px);
-      transition: opacity 0.4s ease, transform 0.4s ease;
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(153, 27, 27, 0.94);
+      border: 2px solid var(--gold-light);
+      color: #fff;
+      font-family: Impact, "Arial Black", sans-serif;
+      font-size: 0.88rem;
+      letter-spacing: 1.1px;
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      pointer-events: none;
     }
-    body.is-zoomed .live-bug { opacity: 1; transform: translateY(0); }
+
+    body.is-zoomed .live-bug {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tracking-hud {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 35;
+      padding: 6px 13px;
+      border-radius: 10px;
+      background: rgba(9, 14, 33, 0.92);
+      border: 2px solid var(--gold-mid);
+      color: var(--gold-light);
+      font-family: Impact, "Arial Black", sans-serif;
+      font-size: 0.92rem;
+      letter-spacing: 0.8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      pointer-events: none;
+      max-width: 58vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    body.is-zoomed .tracking-hud {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
     .live-dot {
-      width: 9px; height: 9px; border-radius: 50%; background: #fef08a;
-      animation: pulseDot 0.9s infinite alternate;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold-light);
+      animation: pulseDot 0.85s infinite alternate;
     }
-    @keyframes pulseDot { from { opacity: 0.35; transform: scale(0.85); } to { opacity: 1; transform: scale(1.2); } }
+
+    @keyframes pulseDot {
+      from { opacity: 0.35; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1.2); }
+    }
 
     /* Bottom Action Bar */
     .bottom-bar {
-      width: 100%; max-width: 720px; z-index: 20;
-      display: flex; flex-direction: column; align-items: center; gap: 6px;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      width: 100%;
+      max-width: 760px;
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
     }
+
     body.is-zoomed .bottom-bar {
-      transform: translateY(140%);
+      transform: translateY(145%);
       opacity: 0;
       pointer-events: none;
     }
 
     .spin-btn {
-      width: min(360px, 88vw); padding: 13px 22px; border-radius: 16px;
+      width: min(370px, 88vw);
+      padding: 13px 22px;
+      border-radius: 16px;
       border: 3px solid #fef9c3;
       background: linear-gradient(180deg, #fde047 0%, #eab308 55%, #ca8a04 100%);
       color: #090d1f;
@@ -174,82 +386,204 @@
       font-size: clamp(1.15rem, 3vw, 1.45rem);
       letter-spacing: 1.5px;
       box-shadow: 0 6px 0 #78350f, 0 12px 26px rgba(234, 179, 8, 0.45);
-      cursor: pointer; transition: transform 0.1s ease, filter 0.15s ease;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
     }
-    .spin-btn:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-1px); }
-    .spin-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 #78350f; }
-    .spin-btn:disabled { opacity: 0.55; cursor: not-allowed; filter: grayscale(0.35); }
-    .spin-btn.hidden { display: none; }
+
+    .spin-btn:hover:not(:disabled) {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+
+    .spin-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #78350f;
+    }
+
+    .spin-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      filter: grayscale(0.35);
+    }
+
+    .spin-btn.hidden {
+      display: none;
+    }
 
     .buy-cta {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 11px 22px; border-radius: 14px;
-      border: 2px solid #facc15; background: rgba(15, 23, 42, 0.92);
-      color: #fef08a; font-family: Impact, "Arial Black", sans-serif;
-      font-size: 1.05rem; letter-spacing: 1px; text-decoration: none;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 14px;
+      border: 2px solid var(--gold-mid);
+      background: rgba(15, 23, 42, 0.94);
+      color: var(--gold-light);
+      font-family: Impact, "Arial Black", sans-serif;
+      font-size: 1.05rem;
+      letter-spacing: 1px;
+      text-decoration: none;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
     }
-    .buy-cta.hidden { display: none; }
 
-    .hint-text { font-size: 0.76rem; color: #94a3b8; text-align: center; }
+    .buy-cta.hidden {
+      display: none;
+    }
+
+    .hint-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
 
     /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; z-index: 60;
-      background: rgba(2, 6, 23, 0.84); backdrop-filter: blur(5px);
-      display: none; align-items: center; justify-content: center; padding: 16px;
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
-    .modal-backdrop.open { display: flex; }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
 
     .modal-card {
-      width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto;
-      background: #0b132b; border: 3px solid #facc15; border-radius: 20px;
-      padding: 22px; text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #0b132b;
+      border: 3px solid var(--gold-mid);
+      border-radius: 20px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92);
     }
+
     .modal-card h2 {
       font-family: Impact, "Arial Black", sans-serif;
-      color: #fef08a; font-size: 1.55rem; letter-spacing: 1px; margin-bottom: 10px;
+      color: var(--gold-light);
+      font-size: 1.55rem;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
     }
 
     .winner-img-frame {
-      width: 220px; height: 165px; margin: 10px auto 14px;
-      border-radius: 14px; border: 3px solid #facc15;
-      background: #fffbeb; overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
+      width: 220px;
+      height: 165px;
+      margin: 10px auto 14px;
+      border-radius: 14px;
+      border: 3px solid var(--gold-mid);
+      background: #fffbeb;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       box-shadow: 0 10px 26px rgba(250, 204, 21, 0.35);
     }
-    .winner-img-frame img { width: 100%; height: 100%; object-fit: contain; }
+
+    .winner-img-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
 
     .winner-prize-name {
       font-family: Impact, "Arial Black", sans-serif;
-      font-size: 1.45rem; color: #fff; letter-spacing: 0.6px; margin-bottom: 6px;
+      font-size: 1.45rem;
+      color: #fff;
+      letter-spacing: 0.6px;
+      margin-bottom: 6px;
     }
-    .winner-sub { font-size: 0.86rem; color: #cbd5e1; margin-bottom: 16px; }
 
-    /* Prize Editor Grid */
-    .editor-list { display: flex; flex-direction: column; gap: 10px; text-align: left; margin: 12px 0; }
+    .winner-sub {
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+    }
+
+    /* 50-Slot Prize Editor */
+    .editor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      margin: 12px 0;
+    }
+
     .editor-row {
-      display: flex; align-items: center; gap: 10px;
-      background: #020617; border: 1.5px solid #1e293b; border-radius: 12px; padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #020617;
+      border: 1.5px solid #1e293b;
+      border-radius: 11px;
+      padding: 7px 10px;
     }
-    .editor-thumb {
-      width: 54px; height: 42px; border-radius: 8px; background: #fffbeb;
-      border: 1px solid #facc15; object-fit: contain; flex-shrink: 0;
-    }
-    .editor-fields { flex: 1; display: flex; flex-direction: column; gap: 5px; }
-    .editor-fields input[type="text"] {
-      width: 100%; padding: 6px 8px; border-radius: 7px; border: 1px solid #334155;
-      background: #0f172a; color: #fff; font-size: 0.84rem; font-weight: 700;
-    }
-    .editor-actions { display: flex; align-items: center; justify-content: space-between; font-size: 0.74rem; color: #94a3b8; }
-    .file-label {
-      padding: 4px 8px; border-radius: 6px; background: rgba(250, 204, 21, 0.16);
-      border: 1px solid rgba(250, 204, 21, 0.5); color: #fef08a; font-weight: 700; cursor: pointer;
-    }
-    .file-label input { display: none; }
 
-    canvas#confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 55; }
+    .editor-thumb {
+      width: 52px;
+      height: 40px;
+      border-radius: 7px;
+      background: #fffbeb;
+      border: 1px solid var(--gold-mid);
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .editor-fields {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .editor-fields input[type="text"] {
+      width: 100%;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .editor-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .file-label {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(250, 204, 21, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.5);
+      color: var(--gold-light);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .file-label input {
+      display: none;
+    }
+
+    canvas#confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 58;
+    }
   </style>
 </head>
 <body>
@@ -257,38 +591,39 @@
     <!-- Top Studio Header -->
     <header class="top-bar">
       <div class="brand-group">
-        <span class="brand-title">★ THE BIG WHEEL ★</span>
+        <span class="brand-title">★ THE BIG WHEEL (50 PRIZES) ★</span>
         <span id="syncPill" class="status-pill">⏳ CONNECTING...</span>
         <span id="rolePill" class="status-pill">📺 VIEWER</span>
       </div>
       <div class="controls-row">
-        <span id="roundCounter" class="status-pill">0 / 20 WON</span>
+        <span id="roundCounter" class="status-pill">0 / 50 WON</span>
         <button id="soundBtn" class="btn-sm active-toggle" type="button">🔊 SOUND ON</button>
         <button id="noRepeatBtn" class="btn-sm active-toggle admin-only" type="button" style="display:none;">🎯 NO-REPEAT: ON</button>
         <label id="bulkUploadLabel" class="btn-sm admin-only" style="display:none; cursor:pointer;">
-          📤 UPLOAD IMAGES
+          📤 UPLOAD (UP TO 50)
           <input id="bulkUploadInput" type="file" accept="image/*" multiple style="display:none;" />
         </label>
-        <button id="editPrizesBtn" class="btn-sm admin-only" type="button" style="display:none;">🎁 EDIT 20 PRIZES</button>
+        <button id="editPrizesBtn" class="btn-sm admin-only" type="button" style="display:none;">🎁 EDIT 50 PRIZES</button>
         <button id="resetRoundBtn" class="btn-sm admin-only" type="button" style="display:none;">↺ RESET</button>
       </div>
     </header>
 
-    <!-- Admin PIN Unlock Bar (only visible when ?view=admin is in URL) -->
+    <!-- Admin PIN Unlock Bar (only visible when ?view=admin or ?admin=1 is in URL) -->
     <div id="adminBar" class="admin-bar">
       <span id="adminPromptText">🔒 Enter Admin PIN for Christmas Party / Host Controls:</span>
       <input id="adminPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" />
       <button id="adminUnlockBtn" class="btn-sm" type="button">UNLOCK</button>
     </div>
 
-    <!-- Live Winners Ticker -->
+    <!-- Live Winners & Closest-Slot Readout Bar -->
     <div id="tickerBar" class="ticker-bar">
-      <span>🏆 Ready to spin — 20 prizes loaded on the drum!</span>
+      <div id="tickerScroll" class="ticker-scroll">🏆 50 Showcase Prizes ready on the wheel!</div>
+      <div id="closestChip" class="closest-chip">POINTER: #1</div>
     </div>
 
     <!-- Center Stage -->
     <main class="stage-viewport">
-      <div id="wheelStage" class="wheel-stage">
+      <div id="wheelStage" class="wheel-stage" style="aspect-ratio: 760 / 820;">
         <canvas id="wheelCanvas" width="760" height="820"></canvas>
       </div>
     </main>
@@ -299,13 +634,14 @@
       <a id="buyTicketsLink" class="buy-cta" href="https://bigwheel-payments.beightonjuniorsfc.workers.dev/pay">
         🎟️ BUY SPINS TO PLAY
       </a>
-      <div id="hintText" class="hint-text">Watching live — buy a ticket to spin or watch the Christmas party live draw!</div>
+      <div id="hintText" class="hint-text">Click the Spin button to spin • Camera zooms onto the closest prize as it passes the pointer!</div>
     </footer>
   </div>
 
-  <!-- Broadcast Zoom Vignette & Bug -->
+  <!-- Broadcast Zoom Vignette & Prize Tracking HUD -->
   <div class="broadcast-overlay"></div>
-  <div id="liveBug" class="live-bug"><span class="live-dot"></span><span id="liveBugText">LIVE • SHOWCASE SPIN</span></div>
+  <div id="liveBug" class="live-bug"><span class="live-dot"></span><span id="liveBugText">LIVE • TRACKING PRIZE</span></div>
+  <div id="trackingHud" class="tracking-hud">CLOSEST: #1 • PRIZE #1</div>
   <canvas id="confettiCanvas"></canvas>
 
   <!-- Winner Spotlight Modal -->
@@ -321,16 +657,16 @@
     </div>
   </div>
 
-  <!-- 20-Prize Editor Modal (Admin Only) -->
+  <!-- 50-Prize Editor Modal (Admin Only) -->
   <div id="editorModal" class="modal-backdrop">
-    <div class="modal-card" style="max-width:520px;">
-      <h2>🎁 EDIT 20 WHEEL PRIZES</h2>
+    <div class="modal-card" style="max-width:540px;">
+      <h2>🎁 EDIT ALL 50 WHEEL PRIZES</h2>
       <p style="font-size:0.8rem; color:#cbd5e1; margin-bottom:8px;">
-        Upload custom photos or edit prize titles. Changes sync live to all players and viewers.
+        Upload up to 50 prize photos or edit individual titles. Changes sync live to all players and viewers.
       </p>
       <div id="editorList" class="editor-list"></div>
       <div style="display:flex; gap:8px; margin-top:12px;">
-        <button id="restoreDefaultsBtn" class="btn-sm" style="flex:1; padding:10px;" type="button">RESTORE 20 STARTERS</button>
+        <button id="restoreDefaultsBtn" class="btn-sm" style="flex:1; padding:10px;" type="button">RESTORE 50 STARTERS</button>
         <button id="closeEditorBtn" class="spin-btn" style="flex:1; padding:10px; font-size:1rem;" type="button">DONE</button>
       </div>
     </div>
@@ -350,17 +686,17 @@
     // =========================================================================
     // 1. PASTE YOUR FIREBASE WEB APP CONFIG BELOW
     // =========================================================================
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyCETqsg4Ay-5XeEc2cT9GMA_9eJCKRGeqk",
-      authDomain: "bigwheel-86385.firebaseapp.com",
-      projectId: "bigwheel-86385",
-      storageBucket: "bigwheel-86385.firebasestorage.app",
-      messagingSenderId: "40244160523",
-      appId: "1:40244160523:web:8dbb1786bdbda87c29bf0e",
-      measurementId: "G-X711VEJSTL"
+    const firebaseConfig = {
+  apiKey: "AIzaSyCETqsg4Ay-5XeEc2cT9GMA_9eJCKRGeqk",
+  authDomain: "bigwheel-86385.firebaseapp.com",
+  databaseURL: "https://bigwheel-86385-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "bigwheel-86385",
+  storageBucket: "bigwheel-86385.firebasestorage.app",
+  messagingSenderId: "40244160523",
+  appId: "1:40244160523:web:8dbb1786bdbda87c29bf0e",
+  measurementId: "G-X711VEJSTL"
     };
 
-    // Your Cloudflare Payments Worker URL
     const WORKER_BASE_URL = "https://bigwheel-payments.beightonjuniorsfc.workers.dev";
     const GAME_DOC_PATH = ["games", "big-wheel-main"];
 
@@ -381,18 +717,26 @@
     };
 
     // =========================================================================
-    // 3. STATE & 20 SYNCHRONOUS VECTOR STARTER PRIZES
+    // 3. STATE & 50 SYNCHRONOUS VECTOR STARTER PRIZES
     // =========================================================================
-    const PANEL_COUNT = 20;
+    const SLOT_COUNT = 50;
     const TWO_PI = Math.PI * 2;
-    const STEP_ANGLE = TWO_PI / PANEL_COUNT;
+    const STEP_ANGLE = TWO_PI / SLOT_COUNT;
 
     const STARTER_TITLES = [
-      "£50 Cash Jackpot", "Luxury Hamper", "Smart Speaker", "£20 Voucher",
-      "Prosecco Gift Box", "Cinema Tickets", "Chocolate Tower", "£10 Cash",
-      "Football Shirt", "Mystery Box", "Coffee Machine", "Spa Day Pass",
-      "Wireless Earbuds", "£25 Gift Card", "Family Board Game", "Sweet Jar",
-      "Pizza Night Voucher", "Bluetooth Light", "Matchday Scarf", "Grand Star Prize"
+      "£100 Cash Jackpot", "Luxury Hamper", "Smart Speaker", "£25 Voucher",
+      "Prosecco Gift Box", "Cinema Tickets", "Chocolate Tower", "£15 Cash",
+      "Club Football Shirt", "Mystery Box", "Coffee Machine", "Spa Day Pass",
+      "Wireless Earbuds", "£30 Gift Card", "Family Board Game", "Mega Sweet Jar",
+      "Pizza Night Voucher", "Bluetooth Lamp", "Matchday Scarf", "Grand Star Prize",
+      "£20 Cash", "Afternoon Tea", "Sports Holdall", "Bottle of Gin",
+      "Bowling Pass", "LEGO Set", "Cocktail Shaker", "Portable Charger",
+      "£10 Cash", "Bakery Box", "Thermal Flask", "Mini Projector",
+      "Car Valet Kit", "Gourmet Cheese Box", "Amazon Echo Pop", "£50 Cash",
+      "Cinema Popcorn Kit", "Signed Match Ball", "Luxury Candle Set", "Gaming Headset",
+      "Breakfast Hamper", "Kids Toy Bundle", "Wine Duo Pack", "Fitness Tracker",
+      "Restaurant Voucher", "Portable Speaker", "Hot Chocolate Set", "£40 Cash",
+      "VIP Party Pass", "Golden Mega Prize"
     ];
 
     function buildStarterImage(index) {
@@ -400,7 +744,7 @@
       c.width = 240;
       c.height = 170;
       const g = c.getContext("2d");
-      const hues = [0, 28, 45, 140, 200, 265, 325];
+      const hues = [0, 26, 45, 140, 200, 265, 325];
       const hue = hues[index % hues.length];
 
       const grad = g.createLinearGradient(0, 0, 240, 170);
@@ -413,14 +757,13 @@
       g.lineWidth = 6;
       g.strokeRect(6, 6, 228, 158);
 
-      // Gift box / trophy emblem
       g.fillStyle = "rgba(255,255,255,0.2)";
       g.beginPath();
       g.arc(120, 82, 54, 0, TWO_PI);
       g.fill();
 
       g.fillStyle = "#fef08a";
-      g.font = "900 44px Impact, 'Arial Black', sans-serif";
+      g.font = "900 42px Impact, 'Arial Black', sans-serif";
       g.textAlign = "center";
       g.textBaseline = "middle";
       g.fillText(`#${index + 1}`, 120, 76);
@@ -433,8 +776,8 @@
     }
 
     function createDefaultPrizes() {
-      return STARTER_TITLES.map((title, i) => ({
-        title,
+      return Array.from({ length: SLOT_COUNT }, (_, i) => ({
+        title: STARTER_TITLES[i] || `Prize #${i + 1}`,
         image: buildStarterImage(i)
       }));
     }
@@ -483,7 +826,7 @@
             }
 
             const data = snap.data();
-            if (Array.isArray(data.prizes) && data.prizes.length === PANEL_COUNT) {
+            if (Array.isArray(data.prizes) && data.prizes.length === SLOT_COUNT) {
               prizes = data.prizes;
             }
             if (Array.isArray(data.drawnIndices)) {
@@ -505,7 +848,6 @@
               renderEditorList();
             }
 
-            // If Admin broadcast a live spin (Christmas Party mode), animate it on all viewer screens
             if (
               data.liveSpin &&
               data.liveSpin.id &&
@@ -546,7 +888,7 @@
             drawnIndices,
             noRepeatMode,
             adminPin: storedAdminPin,
-            recentWinners: recentWinners.slice(0, 12),
+            recentWinners: recentWinners.slice(0, 15),
             updatedAt: Date.now(),
             ...extraFields
           },
@@ -592,7 +934,7 @@
     }
 
     // =========================================================================
-    // 6. UI & ROLE MANAGEMENT (ADMIN VS TICKET HOLDER VS VIEWER)
+    // 6. UI & ROLE MANAGEMENT
     // =========================================================================
     const rolePill = document.getElementById("rolePill");
     const roundCounter = document.getElementById("roundCounter");
@@ -601,8 +943,10 @@
     const hintText = document.getElementById("hintText");
     const adminBar = document.getElementById("adminBar");
     const noRepeatBtn = document.getElementById("noRepeatBtn");
+    const trackingHud = document.getElementById("trackingHud");
+    const closestChip = document.getElementById("closestChip");
 
-    document.getElementById("buyTicketsLink").href = `${WORKER_BASE_URL}/pay`;
+    buyTicketsLink.href = `${WORKER_BASE_URL}/pay`;
 
     if (isAdminUrl) {
       adminBar.classList.add("visible");
@@ -623,7 +967,7 @@
             storedAdminPin = entered;
             isAdminUnlocked = true;
           } else {
-            alert("Incorrect Admin PIN.");
+            document.getElementById("adminPromptText").textContent = "❌ Incorrect Admin PIN — try again:";
             return;
           }
         } catch (e) {
@@ -641,7 +985,7 @@
     });
 
     function updateControlUI() {
-      roundCounter.textContent = `${drawnIndices.length} / ${PANEL_COUNT} WON`;
+      roundCounter.textContent = `${drawnIndices.length} / ${SLOT_COUNT} WON`;
       noRepeatBtn.textContent = `🎯 NO-REPEAT: ${noRepeatMode ? "ON" : "OFF"}`;
       noRepeatBtn.classList.toggle("active-toggle", noRepeatMode);
 
@@ -685,17 +1029,17 @@
     }
 
     function renderTicker() {
-      const ticker = document.getElementById("tickerBar");
+      const ticker = document.getElementById("tickerScroll");
       if (!recentWinners.length) {
-        ticker.innerHTML = `<span>🏆 ${PANEL_COUNT - drawnIndices.length} of ${PANEL_COUNT} prizes remaining on the wheel!</span>`;
+        ticker.innerHTML = `🏆 ${SLOT_COUNT - drawnIndices.length} of ${SLOT_COUNT} prizes remaining on the wheel!`;
         return;
       }
       const latest = recentWinners[0];
-      ticker.innerHTML = `<span>🎉 Latest Win: <strong>${escapeHtml(
+      ticker.innerHTML = `🎉 Latest Win: <strong>${escapeHtml(
         latest.playerName
       )}</strong> won <strong>${escapeHtml(latest.prizeName)}</strong> (Slot #${
         latest.slotNumber
-      }) • ${PANEL_COUNT - drawnIndices.length} prizes left!</span>`;
+      }) • ${SLOT_COUNT - drawnIndices.length} prizes left!`;
     }
 
     function escapeHtml(s) {
@@ -707,7 +1051,7 @@
     }
 
     // =========================================================================
-    // 7. ATOMIC PRIZE CLAIM + SPIN TRIGGER (ZERO COLLISION FOR MULTIPLE PLAYERS)
+    // 7. ATOMIC PRIZE CLAIM + SPIN TRIGGER
     // =========================================================================
     spinBtn.addEventListener("click", async () => {
       if (spinAnim.active) return;
@@ -722,7 +1066,6 @@
 
       let chosenIndex = 0;
 
-      // Atomically reserve a prize slot in Firestore so simultaneous players NEVER clash
       if (db && gameDocRef) {
         try {
           chosenIndex = await runTransaction(db, async (tx) => {
@@ -733,12 +1076,12 @@
               typeof data.noRepeatMode === "boolean" ? data.noRepeatMode : noRepeatMode;
 
             let pool = [];
-            for (let i = 0; i < PANEL_COUNT; i++) {
+            for (let i = 0; i < SLOT_COUNT; i++) {
               if (!useNoRepeat || !currentDrawn.includes(i)) pool.push(i);
             }
             if (pool.length === 0) {
               currentDrawn = [];
-              for (let i = 0; i < PANEL_COUNT; i++) pool.push(i);
+              for (let i = 0; i < SLOT_COUNT; i++) pool.push(i);
             }
 
             const picked = pool[Math.floor(Math.random() * pool.length)];
@@ -751,8 +1094,6 @@
               updatedAt: Date.now()
             };
 
-            // Only broadcast screen-takeover spin when Admin is hosting the party!
-            // Online ticket buyers spin privately on their own device without hijacking others.
             if (isAdminUnlocked) {
               updatePayload.liveSpin = {
                 id: broadcastId,
@@ -782,12 +1123,12 @@
 
     function pickLocalFallbackIndex() {
       let pool = [];
-      for (let i = 0; i < PANEL_COUNT; i++) {
+      for (let i = 0; i < SLOT_COUNT; i++) {
         if (!noRepeatMode || !drawnIndices.includes(i)) pool.push(i);
       }
       if (pool.length === 0) {
         drawnIndices = [];
-        for (let i = 0; i < PANEL_COUNT; i++) pool.push(i);
+        for (let i = 0; i < SLOT_COUNT; i++) pool.push(i);
       }
       const picked = pool[Math.floor(Math.random() * pool.length)];
       if (noRepeatMode && !drawnIndices.includes(picked)) {
@@ -797,21 +1138,28 @@
     }
 
     // =========================================================================
-    // 8. HEAVY 1980s FLYWHEEL PHYSICS + FULL-SCREEN BROADCAST CAMERA ZOOM
+    // 8. HEAVY 1980s FLYWHEEL PHYSICS + CLOSEST-PANEL DRUM CAMERA TRACKING ZOOM
     // =========================================================================
     const wheelStage = document.getElementById("wheelStage");
     const liveBugText = document.getElementById("liveBugText");
 
-    let wheelAngle = 0; // radians; panel i center is at angle i * STEP_ANGLE
+    let wheelAngle = 0;
     let flapperAngle = 0;
     let flapperVel = 0;
     let lastPegIndex = 0;
     let winningHighlightIndex = -1;
+    let closestSlotIndex = 0;
+
+    const camState = {
+      scale: 1,
+      tx: 0,
+      ty: 0
+    };
 
     const spinAnim = {
       active: false,
       startTime: 0,
-      duration: 12200,
+      duration: 12400,
       startAngle: 0,
       targetAngle: 0,
       targetIndex: 0,
@@ -821,6 +1169,25 @@
 
     function normalizeAngle(a) {
       return ((a % TWO_PI) + TWO_PI) % TWO_PI;
+    }
+
+    function signedAngleDiff(a, b) {
+      return Math.atan2(Math.sin(a - b), Math.cos(a - b));
+    }
+
+    function getClosestPanelToPointer(angle) {
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      for (let i = 0; i < SLOT_COUNT; i++) {
+        // Panel i center on the drum sits at angle offset i * STEP_ANGLE + angle around the cylinder
+        const theta = signedAngleDiff(normalizeAngle(i * STEP_ANGLE + angle + Math.PI), Math.PI);
+        const dist = Math.abs(theta);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = i;
+        }
+      }
+      return bestIdx;
     }
 
     function startWheelAnimation(targetIndex, spinnerName, isTicketSpin) {
@@ -842,23 +1209,61 @@
 
       lastPegIndex = Math.floor((wheelAngle + STEP_ANGLE * 0.5) / STEP_ANGLE);
       document.body.classList.add("is-zoomed");
-      liveBugText.textContent = "LIVE • SHOWCASE SPIN";
+      liveBugText.textContent = "LIVE • TRACKING DRUM";
       updateControlUI();
     }
 
-    function applyBroadcastCamera(progress) {
+    function updateDynamicPrizeCamera(dt, progress) {
+      const stageH = wheelStage.offsetHeight || 600;
+      const centerYLocal = stageH * 0.5;
+      const radiusYLocal = stageH * (348 / 820);
+
       if (!spinAnim.active) {
-        wheelStage.style.transform = "scale(1) translate(0px, 0px)";
+        const backRate = 1 - Math.exp(-7.5 * dt);
+        camState.scale += (1 - camState.scale) * backRate;
+        camState.tx += (0 - camState.tx) * backRate;
+        camState.ty += (0 - camState.ty) * backRate;
+
+        if (
+          Math.abs(camState.scale - 1) < 0.001 &&
+          Math.abs(camState.tx) < 0.2 &&
+          Math.abs(camState.ty) < 0.2
+        ) {
+          camState.scale = 1;
+          camState.tx = 0;
+          camState.ty = 0;
+          wheelStage.style.transform = "translate3d(0px, 0px, 0px) scale(1)";
+        } else {
+          wheelStage.style.transform = `translate3d(${camState.tx.toFixed(1)}px, ${camState.ty.toFixed(1)}px, 0px) scale(${camState.scale.toFixed(3)})`;
+        }
         return;
       }
-      // Smooth push-in to full screen, plus extra close-up push during final 25% crawl
-      const baseZoom = 1.32;
-      const finalPush = progress > 0.72 ? ((progress - 0.72) / 0.28) * 0.12 : 0;
-      const scale = baseZoom + finalPush;
+
+      const zoomInEnvelope = Math.min(1, progress / 0.14);
+      const crawlBoost = progress > 0.72 ? ((progress - 0.72) / 0.28) * 0.34 : 0;
+      const targetScale = 1 + zoomInEnvelope * (0.92 + crawlBoost);
+
       if (progress > 0.75) {
         liveBugText.textContent = "LIVE • FINAL APPROACH";
       }
-      wheelStage.style.transform = `scale(${scale.toFixed(3)}) translate(-10px, 0px)`;
+
+      // Track vertical position of the closest panel passing the right-side red studio arrow
+      const theta = signedAngleDiff(
+        normalizeAngle(closestSlotIndex * STEP_ANGLE + wheelAngle + Math.PI),
+        Math.PI
+      );
+      const panelYFromCenter = Math.sin(theta) * radiusYLocal;
+
+      // Focus slightly right-of-center toward the red pointer arrow & closest prize panel
+      const desiredTx = -(stageH * 0.12) * (targetScale - 1);
+      const desiredTy = -panelYFromCenter * (targetScale - 1) * 0.75;
+
+      const trackRate = 1 - Math.exp(-11 * dt);
+      camState.scale += (targetScale - camState.scale) * trackRate;
+      camState.tx += (desiredTx - camState.tx) * trackRate;
+      camState.ty += (desiredTy - camState.ty) * trackRate;
+
+      wheelStage.style.transform = `translate3d(${camState.tx.toFixed(1)}px, ${camState.ty.toFixed(1)}px, 0px) scale(${camState.scale.toFixed(3)})`;
     }
 
     async function onSpinFinished() {
@@ -868,20 +1273,18 @@
       playWinFanfare();
       launchConfetti();
 
-      // Update shared recentWinners feed
       const winEntry = {
         playerName: spinAnim.spinnerName || "Player",
         prizeName: wonPrize.title,
         slotNumber: idx + 1,
         spunAt: Date.now()
       };
-      recentWinners = [winEntry, ...recentWinners].slice(0, 12);
+      recentWinners = [winEntry, ...recentWinners].slice(0, 15);
       renderTicker();
 
       if (isAdminUnlocked) {
         pushStateToFirestore();
       } else if (db && gameDocRef) {
-        // Append winner to public feed via transaction
         runTransaction(db, async (tx) => {
           const snap = await tx.get(gameDocRef);
           const existing = snap.exists() && Array.isArray(snap.data().recentWinners)
@@ -889,13 +1292,12 @@
             : [];
           tx.set(
             gameDocRef,
-            { recentWinners: [winEntry, ...existing].slice(0, 12) },
+            { recentWinners: [winEntry, ...existing].slice(0, 15) },
             { merge: true }
           );
         }).catch(() => {});
       }
 
-      // If this was an online paid ticket spin, deduct 1 spin & log email+prize to Worker /admin
       if (spinAnim.isTicketSpin && ticketId) {
         try {
           const res = await fetch(`${WORKER_BASE_URL}/winner-email`, {
@@ -917,21 +1319,20 @@
         }
       }
 
-      // Hold zoom briefly on winning plaque, then zoom back out and show Winner Modal
+      // Hold zoom on the winning slot briefly, then pull camera back out & show Winner Modal
       setTimeout(() => {
         spinAnim.active = false;
         document.body.classList.remove("is-zoomed");
-        applyBroadcastCamera(0);
 
         document.getElementById("winnerModalHeading").textContent =
           spinAnim.isTicketSpin ? "🎉 YOU WON! 🎉" : "🎉 PRIZE WON! 🎉";
         document.getElementById("winnerModalImg").src = wonPrize.image;
         document.getElementById("winnerModalTitle").textContent = wonPrize.title;
         document.getElementById("winnerModalSub").textContent = spinAnim.isTicketSpin
-          ? `Slot #${idx + 1} • ${ticketState.spinsRemaining} ${
+          ? `Slot #${idx + 1} of 50 • ${ticketState.spinsRemaining} ${
               ticketState.spinsRemaining === 1 ? "spin" : "spins"
             } remaining`
-          : `Slot #${idx + 1} • ${PANEL_COUNT - drawnIndices.length} prizes left on wheel`;
+          : `Slot #${idx + 1} of 50 • ${SLOT_COUNT - drawnIndices.length} prizes left on wheel`;
 
         document.getElementById("winnerModal").classList.add("open");
         updateControlUI();
@@ -944,7 +1345,7 @@
     });
 
     // =========================================================================
-    // 9. WEB AUDIO API RETRO SYNTHESIZER (PEG CLICKS & 80s FANFARE)
+    // 9. WEB AUDIO API RETRO SYNTHESIZER
     // =========================================================================
     let soundEnabled = true;
     let audioCtx = null;
@@ -1005,7 +1406,7 @@
     }
 
     // =========================================================================
-    // 10. ADMIN PRIZE UPLOAD, COMPRESSION & EDITOR
+    // 10. ADMIN PRIZE UPLOAD, COMPRESSION & 50-SLOT EDITOR
     // =========================================================================
     function compressImageFile(file) {
       return new Promise((resolve) => {
@@ -1014,8 +1415,8 @@
           const img = new Image();
           img.onload = () => {
             const c = document.createElement("canvas");
-            c.width = 280;
-            c.height = 200;
+            c.width = 220;
+            c.height = 156;
             const ctx = c.getContext("2d");
             ctx.fillStyle = "#ffffff";
             ctx.fillRect(0, 0, c.width, c.height);
@@ -1023,7 +1424,7 @@
             const w = img.width * scale;
             const h = img.height * scale;
             ctx.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
-            resolve(c.toDataURL("image/jpeg", 0.78));
+            resolve(c.toDataURL("image/jpeg", 0.72));
           };
           img.src = ev.target.result;
         };
@@ -1033,7 +1434,7 @@
 
     document.getElementById("bulkUploadInput").addEventListener("change", async (e) => {
       if (!isAdminUnlocked) return;
-      const files = Array.from(e.target.files || []).slice(0, PANEL_COUNT);
+      const files = Array.from(e.target.files || []).slice(0, SLOT_COUNT);
       if (!files.length) return;
       for (let i = 0; i < files.length; i++) {
         const compressed = await compressImageFile(files[i]);
@@ -1056,7 +1457,6 @@
 
     document.getElementById("resetRoundBtn").addEventListener("click", async () => {
       if (!isAdminUnlocked) return;
-      if (!confirm("Reset all 20 prizes back to un-won for a fresh round?")) return;
       drawnIndices = [];
       winningHighlightIndex = -1;
       updateControlUI();
@@ -1077,7 +1477,6 @@
     });
 
     document.getElementById("restoreDefaultsBtn").addEventListener("click", async () => {
-      if (!confirm("Restore all 20 built-in starter prize illustrations?")) return;
       prizes = createDefaultPrizes();
       renderEditorList();
       await pushStateToFirestore();
@@ -1124,12 +1523,12 @@
     }
 
     // =========================================================================
-    // 11. 3D CYLINDRICAL BIG WHEEL DRUM RENDERING & LOOP
+    // 11. 50-PANEL VERTICAL CYLINDRICAL DRUM RENDERING
     // =========================================================================
     const canvas = document.getElementById("wheelCanvas");
     const ctx = canvas.getContext("2d");
 
-    function drawStudioWheel(now) {
+    function drawFiftySlotWheel(now) {
       const W = canvas.width;
       const H = canvas.height;
       ctx.clearRect(0, 0, W, H);
@@ -1140,7 +1539,7 @@
       const radiusY = 348;
 
       // Outer Studio Housing & Gold Frame
-      const frameGrad = ctx.createLinearGradient(drumX - 34, 0, drumX + drumW + 44, 0);
+      const frameGrad = ctx.createLinearGradient(drumX - 36, 0, drumX + drumW + 48, 0);
       frameGrad.addColorStop(0, "#1e1b4b");
       frameGrad.addColorStop(0.5, "#0f172a");
       frameGrad.addColorStop(1, "#020617");
@@ -1163,19 +1562,19 @@
       ctx.stroke();
 
       // Flanking Vertical Marquee Light Columns
-      const bulbCount = 18;
-      const chasePhase = Math.floor(now / (spinAnim.active ? 75 : 280));
+      const bulbCount = 20;
+      const chase = Math.floor(now / (spinAnim.active ? 75 : 260));
       for (let b = 0; b < bulbCount; b++) {
         const by = centerY - radiusY + 18 + (b / (bulbCount - 1)) * (radiusY * 2 - 36);
-        const isLit = (b + chasePhase) % 2 === 0;
+        const lit = (b + chase) % 2 === 0;
         [drumX - 18, drumX + drumW + 26].forEach((bx) => {
           ctx.beginPath();
-          ctx.arc(bx, by, 7, 0, TWO_PI);
-          ctx.fillStyle = isLit ? "#fef08a" : "#78350f";
+          ctx.arc(bx, by, 6.5, 0, TWO_PI);
+          ctx.fillStyle = lit ? "#fef08a" : "#78350f";
           ctx.fill();
-          if (isLit) {
+          if (lit) {
             ctx.shadowColor = "#facc15";
-            ctx.shadowBlur = 12;
+            ctx.shadowBlur = 11;
             ctx.fill();
             ctx.shadowBlur = 0;
           }
@@ -1190,8 +1589,8 @@
 
       // Collect visible front-facing panels sorted back-to-front
       const visiblePanels = [];
-      for (let i = 0; i < PANEL_COUNT; i++) {
-        const theta = normalizeAngle(i * STEP_ANGLE + wheelAngle + Math.PI) - Math.PI;
+      for (let i = 0; i < SLOT_COUNT; i++) {
+        const theta = signedAngleDiff(normalizeAngle(i * STEP_ANGLE + wheelAngle + Math.PI), Math.PI);
         if (Math.abs(theta) <= Math.PI * 0.56) {
           visiblePanels.push({ index: i, theta });
         }
@@ -1204,70 +1603,73 @@
         const y1 = centerY + Math.sin(t1) * radiusY;
         const y2 = centerY + Math.sin(t2) * radiusY;
         const panelH = y2 - y1;
-        if (panelH <= 1) return;
+        if (panelH <= 0.8) return;
 
         const facing = Math.max(0, Math.cos(theta));
         const isWon = noRepeatMode && drawnIndices.includes(index);
         const isWinnerFlash =
-          winningHighlightIndex === index && Math.floor(now / 160) % 2 === 0;
+          winningHighlightIndex === index && Math.floor(now / 150) % 2 === 0;
+        const isClosestTracking = spinAnim.active && closestSlotIndex === index;
 
-        // Alternating Black & TV Crimson Panels
-        ctx.fillStyle = isWinnerFlash
-          ? "#facc15"
-          : index % 2 === 0
-          ? "#111827"
-          : "#b91c1c";
+        // Alternating Studio Black & TV Crimson Panels
+        if (isWinnerFlash) {
+          ctx.fillStyle = "#facc15";
+        } else if (isClosestTracking) {
+          ctx.fillStyle = index % 2 === 0 ? "#1f2937" : "#dc2626";
+        } else {
+          ctx.fillStyle = index % 2 === 0 ? "#111827" : "#b91c1c";
+        }
         ctx.fillRect(drumX, y1, drumW, panelH + 0.8);
 
         // Metallic Gold Divider Strips
         ctx.fillStyle = "#facc15";
-        ctx.fillRect(drumX, y1, drumW, Math.max(2, 4 * facing));
+        ctx.fillRect(drumX, y1, drumW, Math.max(1.5, 3.2 * facing));
 
         // Inner Gold-Bordered Prize Plaque
-        const padX = 24;
-        const padY = Math.max(3, panelH * 0.1);
+        const padX = 22;
+        const padY = Math.max(1.5, panelH * 0.08);
         const plaqueW = drumW - padX * 2;
-        const plaqueH = Math.max(4, panelH - padY * 2);
+        const plaqueH = Math.max(2, panelH - padY * 2);
 
-        ctx.fillStyle = isWon ? "#cbd5e1" : "#fffbeb";
-        ctx.beginPath();
-        ctx.roundRect(drumX + padX, y1 + padY, plaqueW, plaqueH, 8);
-        ctx.fill();
-        ctx.strokeStyle = "#eab308";
-        ctx.lineWidth = Math.max(1.5, 3 * facing);
-        ctx.stroke();
-
-        // Prize Thumbnail + Title inside Plaque
-        const prize = prizes[index] || { title: `Prize #${index + 1}`, image: "" };
-        const img = getCachedImage(prize.image);
-        const thumbW = Math.min(112, plaqueW * 0.34);
-        const thumbH = Math.max(2, plaqueH - 10);
-
-        if (img && img.complete && img.naturalWidth > 0 && thumbH > 6) {
-          ctx.drawImage(img, drumX + padX + 8, y1 + padY + 5, thumbW, thumbH);
+        if (plaqueH > 5) {
+          ctx.fillStyle = isWon ? "#cbd5e1" : "#fffbeb";
+          ctx.beginPath();
+          ctx.roundRect(drumX + padX, y1 + padY, plaqueW, plaqueH, 6);
+          ctx.fill();
+          ctx.strokeStyle = isClosestTracking ? "#ef4444" : "#eab308";
+          ctx.lineWidth = Math.max(1.2, 2.4 * facing);
+          ctx.stroke();
         }
 
-        if (plaqueH > 14) {
+        const prize = prizes[index] || { title: `Prize #${index + 1}`, image: "" };
+        const img = getCachedImage(prize.image);
+        const thumbW = Math.min(82, plaqueW * 0.24);
+        const thumbH = Math.max(2, plaqueH - 6);
+
+        if (img && img.complete && img.naturalWidth > 0 && thumbH > 5) {
+          ctx.drawImage(img, drumX + padX + 6, y1 + padY + 3, thumbW, thumbH);
+        }
+
+        if (plaqueH > 11) {
           ctx.save();
-          ctx.translate(drumX + padX + thumbW + 18, y1 + panelH * 0.5);
+          ctx.translate(drumX + padX + thumbW + 14, y1 + panelH * 0.5);
           ctx.scale(1, Math.max(0.22, facing));
           ctx.fillStyle = isWon ? "#64748b" : "#090d1f";
-          ctx.font = "900 22px Impact, 'Arial Black', sans-serif";
+          ctx.font = "900 17px Impact, 'Arial Black', sans-serif";
           ctx.textAlign = "left";
           ctx.textBaseline = "middle";
-          ctx.fillText(prize.title.slice(0, 22), 0, 0);
+          ctx.fillText(`#${index + 1} ${prize.title.slice(0, 22)}`, 0, 0);
           ctx.restore();
         }
 
-        // WON Stamp Overlay
-        if (isWon && plaqueH > 16) {
+        if (isWon && plaqueH > 12) {
           ctx.save();
-          ctx.translate(drumX + drumW * 0.5, y1 + panelH * 0.5);
+          ctx.translate(drumX + drumW * 0.68, y1 + panelH * 0.5);
           ctx.scale(1, Math.max(0.25, facing));
-          ctx.fillStyle = "rgba(185, 28, 28, 0.88)";
-          ctx.fillRect(-75, -16, 150, 32);
+          ctx.fillStyle = "rgba(185, 28, 28, 0.9)";
+          ctx.fillRect(-46, -11, 92, 22);
           ctx.fillStyle = "#fef08a";
-          ctx.font = "900 20px Impact, 'Arial Black', sans-serif";
+          ctx.font = "900 14px Impact, 'Arial Black', sans-serif";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText("★ WON ★", 0, 0);
@@ -1277,15 +1679,15 @@
         // Right-Seam Brass Rim Peg
         const pegY = y1;
         ctx.beginPath();
-        ctx.arc(drumX + drumW - 10, pegY, Math.max(3, 6.5 * facing), 0, TWO_PI);
+        ctx.arc(drumX + drumW - 10, pegY, Math.max(2.2, 5.2 * facing), 0, TWO_PI);
         ctx.fillStyle = "#fef08a";
         ctx.fill();
         ctx.strokeStyle = "#78350f";
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 1.2;
         ctx.stroke();
 
         // Cylindrical Curvature Shading
-        const shade = (1 - facing) * 0.62;
+        const shade = (1 - facing) * 0.64;
         if (shade > 0.01) {
           ctx.fillStyle = `rgba(2, 6, 23, ${shade.toFixed(3)})`;
           ctx.fillRect(drumX, y1, drumW, panelH + 0.8);
@@ -1294,7 +1696,7 @@
 
       ctx.restore();
 
-      // 3D Red Studio Pointer Arrow on Right Side
+      // 3D Red Studio Pointer Arrow with Cutout Tail on Right Side
       ctx.save();
       ctx.translate(drumX + drumW - 6, centerY);
       ctx.rotate(flapperAngle);
@@ -1323,7 +1725,7 @@
       ctx.lineWidth = 4;
       ctx.stroke();
 
-      // Signature Trapezoid Cutout in Pointer Tail
+      // Trapezoid Cutout in Pointer Tail
       ctx.fillStyle = "#050814";
       ctx.beginPath();
       ctx.moveTo(74, -18);
@@ -1355,9 +1757,9 @@
 
     function launchConfetti() {
       const colors = ["#facc15", "#ef4444", "#38bdf8", "#4ade80", "#f472b6", "#ffffff"];
-      confettiPieces = Array.from({ length: 110 }, () => ({
-        x: window.innerWidth * 0.5 + (Math.random() - 0.5) * 260,
-        y: window.innerHeight * 0.42,
+      confettiPieces = Array.from({ length: 120 }, () => ({
+        x: window.innerWidth * 0.5 + (Math.random() - 0.5) * 280,
+        y: window.innerHeight * 0.35,
         vx: (Math.random() - 0.5) * 14,
         vy: -6 - Math.random() * 11,
         size: 6 + Math.random() * 7,
@@ -1372,42 +1774,52 @@
       const dt = Math.min(0.05, (now - prevFrame) / 1000);
       prevFrame = now;
 
+      let progress = 0;
       if (spinAnim.active) {
         const elapsed = now - spinAnim.startTime;
-        const progress = Math.min(1, elapsed / spinAnim.duration);
+        progress = Math.min(1, elapsed / spinAnim.duration);
 
-        // Heavy 80s flywheel inertia curve
+        // Heavy 1980s flywheel inertia curve
         const eased = 1 - Math.pow(1 - progress, 3.6);
         const nextAngle =
           spinAnim.startAngle + (spinAnim.targetAngle - spinAnim.startAngle) * eased;
         const angularSpeed = Math.abs(nextAngle - wheelAngle) / Math.max(0.001, dt);
         wheelAngle = nextAngle;
 
-        applyBroadcastCamera(progress);
+        closestSlotIndex = getClosestPanelToPointer(wheelAngle);
+        const pObj = prizes[closestSlotIndex] || { title: `Prize #${closestSlotIndex + 1}` };
+        trackingHud.textContent = `CLOSEST: #${closestSlotIndex + 1} • ${pObj.title}`;
+        closestChip.textContent = `POINTER: #${closestSlotIndex + 1}`;
 
-        // Detect rim peg crossings to deflect pointer arrow and trigger click audio
+        // Peg click & arrow kick across all 50 rim pegs
         const pegIndex = Math.floor((wheelAngle + STEP_ANGLE * 0.5) / STEP_ANGLE);
         if (pegIndex !== lastPegIndex) {
           lastPegIndex = pegIndex;
-          flapperVel = -Math.min(14, 4.5 + angularSpeed * 0.9);
+          flapperVel = -Math.min(14, 4.5 + angularSpeed * 0.85);
           playPegClick(angularSpeed / 12);
         }
 
         if (progress >= 1) {
           wheelAngle = spinAnim.targetAngle;
+          closestSlotIndex = spinAnim.targetIndex;
           onSpinFinished();
         }
+      } else {
+        closestSlotIndex = getClosestPanelToPointer(wheelAngle);
+        closestChip.textContent = `POINTER: #${closestSlotIndex + 1}`;
       }
 
-      // Spring-damped pointer recovery
-      const springK = 190;
+      updateDynamicPrizeCamera(dt, progress);
+
+      // Spring-damped top clapper physics
+      const springK = 200;
       const damping = 16;
       flapperVel += (-springK * flapperAngle - damping * flapperVel) * dt;
       flapperAngle += flapperVel * dt;
 
-      drawStudioWheel(now);
+      drawFiftySlotWheel(now);
 
-      // Update confetti
+      // Confetti loop
       cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
       confettiPieces = confettiPieces.filter((p) => p.y < confettiCanvas.height + 30);
       confettiPieces.forEach((p) => {
