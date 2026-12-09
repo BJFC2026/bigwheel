@@ -2,1020 +2,354 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Big Wheel — 50-Prize TV Studio Drum</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The Big Wheel — 20-Prize TV Studio Drum</title>
   <style>
-    /* =========================================================================
-       1. 1980s TV STUDIO PALETTE & RESET
-       ========================================================================= */
     :root {
-      --bg-void: #03050c;
-      --bg-studio: #090e21;
-      --panel-surface: rgba(10, 16, 38, 0.94);
-      --gold-bright: #fef08a;
+      --bg-deep: #050814;
+      --gold-light: #fef08a;
       --gold-mid: #facc15;
-      --gold-deep: #b45309;
+      --gold-dark: #ca8a04;
       --red-bright: #ef4444;
-      --red-mid: #b91c1c;
-      --red-deep: #7f1d1d;
-      --cyan-led: #38bdf8;
-      --emerald-led: #34d399;
-      --text-light: #f8fafc;
-      --text-dim: #94a3b8;
+      --red-dark: #991b1b;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
 
     html, body {
-      width: 100%;
-      height: 100%;
-      min-height: 100vh;
-      background: radial-gradient(circle at 50% 35%, #16224a 0%, #070b1a 56%, #02040a 100%);
-      color: var(--text-light);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      overflow: hidden;
-      user-select: none;
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #172554 0%, #090d1f 55%, #03050c 100%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    /* Fullscreen Confetti Canvas */
-    #confettiCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 70;
-    }
-
-    /* Dramatic Broadcast Vignette Overlay during Full-Screen Spin Zoom */
-    .broadcast-vignette {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 25;
-      opacity: 0;
-      background:
-        radial-gradient(circle at 56% 50%, transparent 32%, rgba(2, 4, 12, 0.55) 72%, rgba(0, 0, 0, 0.92) 100%),
-        radial-gradient(circle at 56% 50%, rgba(250, 204, 21, 0.14) 0%, transparent 55%);
-      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    body.is-broadcast-zoom .broadcast-vignette {
-      opacity: 1;
-    }
-
-    /* Live TV Corner Bug during Broadcast Zoom */
-    .tv-live-bug {
-      position: fixed;
-      top: 18px;
-      left: 20px;
-      z-index: 35;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 13px;
-      border-radius: 999px;
-      background: rgba(9, 13, 31, 0.88);
-      border: 2px solid rgba(250, 204, 21, 0.65);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
-      font-family: Impact, "Arial Black", system-ui, sans-serif;
-      font-size: 0.82rem;
-      letter-spacing: 1.4px;
-      color: var(--gold-bright);
-      opacity: 0;
-      transform: translateY(-14px);
-      pointer-events: none;
-      transition: opacity 0.55s ease, transform 0.55s ease;
-    }
-
-    body.is-broadcast-zoom .tv-live-bug {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .tv-live-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #ef4444;
-      box-shadow: 0 0 10px #ef4444;
-      animation: livePulse 0.9s infinite alternate;
-    }
-
-    @keyframes livePulse {
-      from { opacity: 0.45; transform: scale(0.9); }
-      to { opacity: 1; transform: scale(1.15); }
-    }
-
-    /* =========================================================================
-       2. FULL-VIEWPORT STUDIO SHELL + RETRACTING CHROME FOR BROADCAST ZOOM
-       ========================================================================= */
-    .studio-viewport {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
+    .app-shell {
+      position: relative; width: 100%; height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
       padding: 10px 14px 12px;
       overflow: hidden;
     }
 
-    /* Compact Top Control Bar */
+    /* Top Studio Bar */
     .top-bar {
-      position: relative;
-      z-index: 30;
-      width: 100%;
-      max-width: 1180px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 14px;
-      background: linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(8, 12, 28, 0.96));
-      border: 2px solid rgba(250, 204, 21, 0.52);
-      border-radius: 14px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
-      will-change: transform, opacity;
+      width: 100%; max-width: 960px; z-index: 20;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(11, 19, 43, 0.88);
+      border: 2px solid rgba(250, 204, 21, 0.45);
+      border-radius: 14px; padding: 7px 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
     }
-
-    body.is-broadcast-zoom .top-bar {
+    body.is-zoomed .top-bar {
       transform: translateY(-130%);
       opacity: 0;
       pointer-events: none;
     }
 
-    .brand-cluster {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
+    .brand-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand-title {
+      font-family: Impact, "Arial Black", sans-serif;
+      font-size: clamp(1.05rem, 2.4vw, 1.45rem);
+      letter-spacing: 1px;
+      color: var(--gold-light);
+      text-shadow: 0 2px 0 #78350f, 0 0 14px rgba(250, 204, 21, 0.45);
     }
 
-    .title-badge {
-      padding: 5px 12px;
-      border-radius: 9px;
-      background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
-      border: 2px solid var(--gold-mid);
-      font-family: Impact, "Arial Black", system-ui, sans-serif;
-      font-size: 1.02rem;
-      letter-spacing: 1.5px;
-      color: var(--gold-bright);
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
-      box-shadow: 0 0 14px rgba(239, 68, 68, 0.45);
-    }
-
-    .round-badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.5);
-      font-size: 0.74rem;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      color: #7dd3fc;
-    }
-
-    .sync-badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.16);
-      border: 1px solid rgba(148, 163, 184, 0.45);
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.6px;
+    .status-pill {
+      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.5px;
+      padding: 3px 9px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.4);
       color: #cbd5e1;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .status-pill.live { border-color: #22c55e; color: #86efac; background: rgba(20, 83, 45, 0.45); }
+    .status-pill.admin { border-color: #facc15; color: #fef08a; background: rgba(113, 63, 18, 0.55); }
+    .status-pill.ticket { border-color: #38bdf8; color: #bae6fd; background: rgba(12, 74, 110, 0.6); }
+
+    .controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .btn-sm {
+      padding: 6px 10px; border-radius: 9px; font-size: 0.76rem; font-weight: 800;
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      background: rgba(30, 41, 59, 0.9); color: #fef08a;
+      cursor: pointer; transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .btn-sm:hover:not(:disabled) { background: rgba(250, 204, 21, 0.22); transform: translateY(-1px); }
+    .btn-sm:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm.active-toggle { background: rgba(22, 163, 74, 0.3); border-color: #4ade80; color: #bbf7d0; }
+
+    /* Admin Unlock Bar (only shown on ?view=admin) */
+    .admin-bar {
+      display: none; width: 100%; max-width: 960px; z-index: 20;
+      align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+      background: rgba(120, 53, 15, 0.45); border: 1.5px solid #facc15;
+      border-radius: 12px; padding: 6px 12px; font-size: 0.82rem;
+    }
+    .admin-bar.visible { display: flex; }
+    body.is-zoomed .admin-bar { display: none !important; }
+    .admin-bar input {
+      width: 110px; padding: 5px 8px; border-radius: 7px; border: 1.5px solid #facc15;
+      background: #020617; color: #fff; text-align: center; font-weight: 800; letter-spacing: 2px;
     }
 
-    .sync-badge.live {
-      background: rgba(16, 185, 129, 0.18);
-      border-color: rgba(52, 211, 153, 0.65);
-      color: #6ee7b7;
+    /* Live Winners Ticker Banner */
+    .ticker-bar {
+      width: 100%; max-width: 960px; z-index: 15;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      font-size: 0.78rem; color: #e2e8f0;
+      background: rgba(2, 6, 23, 0.72); border: 1px solid rgba(250, 204, 21, 0.25);
+      border-radius: 999px; padding: 4px 14px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      transition: opacity 0.4s ease;
     }
+    body.is-zoomed .ticker-bar { opacity: 0; pointer-events: none; }
 
-    .sync-badge.error {
-      background: rgba(239, 68, 68, 0.18);
-      border-color: rgba(248, 113, 113, 0.65);
-      color: #fca5a5;
-    }
-
-    .ticket-badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(250, 204, 21, 0.16);
-      border: 1px solid rgba(250, 204, 21, 0.6);
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      color: var(--gold-bright);
-      display: none;
-    }
-
-    .ticket-badge.visible {
-      display: inline-block;
-    }
-
-    .top-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    body.is-locked .admin-only {
-      display: none !important;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 7px 11px;
-      border-radius: 10px;
-      font-size: 0.74rem;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      border: 2px solid transparent;
-      cursor: pointer;
-      transition: transform 0.12s ease, filter 0.15s ease;
-    }
-
-    .btn:hover:not(:disabled) {
-      filter: brightness(1.1);
-      transform: translateY(-1px);
-    }
-
-    .btn:active:not(:disabled) {
-      transform: translateY(1px);
-    }
-
-    .btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .btn-gold {
-      background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
-      color: #090d1f;
-      border-color: #fef9c3;
-      box-shadow: 0 3px 12px rgba(234, 179, 8, 0.35);
-    }
-
-    .btn-studio {
-      background: linear-gradient(180deg, #1e3a8a 0%, #172554 100%);
-      color: var(--gold-bright);
-      border-color: rgba(250, 204, 21, 0.55);
-    }
-
-    .btn-host {
-      background: rgba(15, 23, 42, 0.95);
-      color: #6ee7b7;
-      border-color: rgba(52, 211, 153, 0.55);
-    }
-
-    .btn-host.locked {
-      color: #fca5a5;
-      border-color: rgba(248, 113, 113, 0.65);
-    }
-
-    .btn-icon {
-      background: rgba(15, 23, 42, 0.92);
-      color: #e2e8f0;
-      border-color: rgba(56, 189, 248, 0.45);
-      padding: 7px 10px;
-    }
-
-    .toggle-switch {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(30, 58, 138, 0.55);
-      border: 1px solid rgba(250, 204, 21, 0.4);
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #f1f5f9;
-      cursor: pointer;
-    }
-
-    .toggle-switch input {
-      width: 14px;
-      height: 14px;
-      accent-color: var(--gold-mid);
-      cursor: pointer;
-    }
-
-    /* =========================================================================
-       3. CENTER STAGE & DRAMATIC TV BROADCAST CAMERA ZOOM CONTAINER
-       ========================================================================= */
-    .stage-center {
-      position: relative;
-      z-index: 20;
-      flex: 1;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 0;
-    }
-
-    .camera-rig {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transform-origin: 54% 50%;
-      transform: translate3d(0, 0, 0) scale(1);
-      transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
+    /* Center Stage & Camera Zoom Wrapper */
+    .stage-viewport {
+      position: relative; flex: 1 1 auto; width: 100%;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
     }
 
     .wheel-stage {
       position: relative;
-      height: min(64vh, 590px);
+      height: min(68vh, 640px);
       width: auto;
       aspect-ratio: 760 / 820;
-      max-width: 92vw;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      max-width: 94vw;
+      display: flex; align-items: center; justify-content: center;
+      transform-origin: 50% 50%;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
 
-    .stage-spotlight {
-      position: absolute;
-      inset: 2%;
-      border-radius: 32px;
-      background: radial-gradient(circle, rgba(250, 204, 21, 0.3) 0%, rgba(185, 28, 28, 0.22) 55%, transparent 78%);
-      filter: blur(22px);
-      pointer-events: none;
-      transition: opacity 0.6s ease, transform 0.6s ease;
+    canvas#wheelCanvas {
+      width: 100%; height: 100%; display: block;
+      filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.85));
     }
 
-    body.is-broadcast-zoom .stage-spotlight {
-      background: radial-gradient(circle, rgba(254, 240, 138, 0.52) 0%, rgba(239, 68, 68, 0.38) 56%, transparent 80%);
-      transform: scale(1.06);
+    /* Broadcast TV Overlay during Zoom Spin */
+    .broadcast-overlay {
+      pointer-events: none; position: fixed; inset: 0; z-index: 30;
+      opacity: 0; transition: opacity 0.5s ease;
+      background: radial-gradient(circle at 50% 50%, transparent 52%, rgba(2, 4, 12, 0.72) 100%);
     }
+    body.is-zoomed .broadcast-overlay { opacity: 1; }
 
-    #wheelCanvas {
-      position: relative;
-      z-index: 5;
-      width: 100%;
-      height: 100%;
-      display: block;
-      cursor: pointer;
-      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.92));
+    .live-bug {
+      position: fixed; top: 16px; left: 16px; z-index: 35;
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 8px;
+      background: rgba(153, 27, 27, 0.92); border: 2px solid #fef08a;
+      color: #fff; font-family: Impact, "Arial Black", sans-serif;
+      font-size: 0.92rem; letter-spacing: 1.2px;
+      opacity: 0; transform: translateY(-10px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
     }
-
-    body.is-locked #wheelCanvas,
-    #wheelCanvas.is-spinning {
-      cursor: default;
+    body.is-zoomed .live-bug { opacity: 1; transform: translateY(0); }
+    .live-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: #fef08a;
+      animation: pulseDot 0.9s infinite alternate;
     }
+    @keyframes pulseDot { from { opacity: 0.35; transform: scale(0.85); } to { opacity: 1; transform: scale(1.2); } }
 
-    /* =========================================================================
-       4. COMPACT BOTTOM STUDIO CONTROL BAR (LED READOUT + METALLIC GOLD SPIN)
-       ========================================================================= */
+    /* Bottom Action Bar */
     .bottom-bar {
-      position: relative;
-      z-index: 30;
-      width: 100%;
-      max-width: 1180px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      padding: 9px 14px;
-      background: linear-gradient(180deg, rgba(10, 16, 38, 0.96), rgba(5, 8, 20, 0.98));
-      border: 2px solid rgba(250, 204, 21, 0.52);
-      border-radius: 16px;
-      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
-      will-change: transform, opacity;
+      width: 100%; max-width: 720px; z-index: 20;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
     }
-
-    body.is-broadcast-zoom .bottom-bar {
-      transform: translateY(135%);
+    body.is-zoomed .bottom-bar {
+      transform: translateY(140%);
       opacity: 0;
       pointer-events: none;
     }
 
-    .bottom-main-row {
-      width: 100%;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .led-readout {
-      flex: 1;
-      min-width: 240px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 11px;
-      border-radius: 11px;
-      background: #02050e;
-      border: 2px solid rgba(56, 189, 248, 0.42);
-      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.85);
-    }
-
-    .led-thumb {
-      width: 44px;
-      height: 44px;
-      border-radius: 8px;
-      background: #fffbeb;
-      border: 2px solid var(--gold-mid);
-      flex-shrink: 0;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .led-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      padding: 2px;
-    }
-
-    .led-text-col {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .led-label {
-      font-size: 0.65rem;
-      font-weight: 900;
-      letter-spacing: 1.1px;
-      text-transform: uppercase;
-      color: var(--cyan-led);
-    }
-
-    .led-value {
-      font-family: Impact, "Arial Black", system-ui, sans-serif;
-      font-size: 1.18rem;
-      letter-spacing: 0.8px;
-      color: var(--gold-bright);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .spin-gold-btn {
-      flex: 0 0 auto;
-      min-width: 255px;
-      padding: 13px 26px;
-      border-radius: 14px;
+    .spin-btn {
+      width: min(360px, 88vw); padding: 13px 22px; border-radius: 16px;
       border: 3px solid #fef9c3;
-      background: linear-gradient(180deg, #fef08a 0%, #facc15 42%, #ca8a04 100%);
+      background: linear-gradient(180deg, #fde047 0%, #eab308 55%, #ca8a04 100%);
       color: #090d1f;
-      font-family: Impact, "Arial Black", system-ui, sans-serif;
-      font-size: 1.38rem;
-      letter-spacing: 1.8px;
-      text-transform: uppercase;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
-      box-shadow:
-        0 6px 0 #78350f,
-        0 12px 24px rgba(250, 204, 21, 0.45),
-        inset 0 2px 3px rgba(255, 255, 255, 0.8);
-      cursor: pointer;
-      transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.1s ease;
+      font-family: Impact, "Arial Black", sans-serif;
+      font-size: clamp(1.15rem, 3vw, 1.45rem);
+      letter-spacing: 1.5px;
+      box-shadow: 0 6px 0 #78350f, 0 12px 26px rgba(234, 179, 8, 0.45);
+      cursor: pointer; transition: transform 0.1s ease, filter 0.15s ease;
     }
+    .spin-btn:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-1px); }
+    .spin-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 #78350f; }
+    .spin-btn:disabled { opacity: 0.55; cursor: not-allowed; filter: grayscale(0.35); }
+    .spin-btn.hidden { display: none; }
 
-    .spin-gold-btn:hover:not(:disabled) {
-      filter: brightness(1.07);
-      transform: translateY(-2px);
-      box-shadow:
-        0 8px 0 #78350f,
-        0 16px 30px rgba(250, 204, 21, 0.6),
-        inset 0 2px 3px rgba(255, 255, 255, 0.85);
+    .buy-cta {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 22px; border-radius: 14px;
+      border: 2px solid #facc15; background: rgba(15, 23, 42, 0.92);
+      color: #fef08a; font-family: Impact, "Arial Black", sans-serif;
+      font-size: 1.05rem; letter-spacing: 1px; text-decoration: none;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
     }
+    .buy-cta.hidden { display: none; }
 
-    .spin-gold-btn:active:not(:disabled) {
-      transform: translateY(4px);
-      box-shadow: 0 2px 0 #78350f, 0 6px 14px rgba(250, 204, 21, 0.35);
-    }
+    .hint-text { font-size: 0.76rem; color: #94a3b8; text-align: center; }
 
-    .spin-gold-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-      transform: translateY(2px);
-      box-shadow: 0 3px 0 #78350f;
-    }
-
-    .spin-gold-btn.is-locked-btn {
-      background: linear-gradient(180deg, #334155 0%, #1e293b 55%, #0f172a 100%);
-      border-color: rgba(248, 113, 113, 0.6);
-      color: #fca5a5;
-      font-size: 1.02rem;
-      letter-spacing: 1.2px;
-      text-shadow: none;
-      box-shadow: 0 4px 0 #020617;
-      opacity: 0.92;
-    }
-
-    .helper-hint {
-      font-size: 0.72rem;
-      color: rgba(254, 240, 138, 0.84);
-      letter-spacing: 0.35px;
-      text-align: center;
-    }
-
-    /* =========================================================================
-       5. WINNER SPOTLIGHT, BUNDLE CHOICES, 50-PRIZE EDITOR & PASSCODE MODALS
-       ========================================================================= */
+    /* Modals */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(2, 6, 23, 0.86);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(2, 6, 23, 0.84); backdrop-filter: blur(5px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto;
+      background: #0b132b; border: 3px solid #facc15; border-radius: 20px;
+      padding: 22px; text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
+    }
+    .modal-card h2 {
+      font-family: Impact, "Arial Black", sans-serif;
+      color: #fef08a; font-size: 1.55rem; letter-spacing: 1px; margin-bottom: 10px;
     }
 
-    .modal-backdrop.open {
-      display: flex;
+    .winner-img-frame {
+      width: 220px; height: 165px; margin: 10px auto 14px;
+      border-radius: 14px; border: 3px solid #facc15;
+      background: #fffbeb; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 10px 26px rgba(250, 204, 21, 0.35);
     }
+    .winner-img-frame img { width: 100%; height: 100%; object-fit: contain; }
 
-    .winner-card {
-      width: 100%;
-      max-width: 430px;
-      background: linear-gradient(180deg, #172554 0%, #090d1f 100%);
-      border: 4px solid var(--gold-mid);
-      border-radius: 24px;
-      padding: 22px 20px;
-      text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92), 0 0 48px rgba(250, 204, 21, 0.45);
-      animation: winnerPop 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    .winner-prize-name {
+      font-family: Impact, "Arial Black", sans-serif;
+      font-size: 1.45rem; color: #fff; letter-spacing: 0.6px; margin-bottom: 6px;
     }
+    .winner-sub { font-size: 0.86rem; color: #cbd5e1; margin-bottom: 16px; }
 
-    @keyframes winnerPop {
-      from { transform: scale(0.8); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
+    /* Prize Editor Grid */
+    .editor-list { display: flex; flex-direction: column; gap: 10px; text-align: left; margin: 12px 0; }
+    .editor-row {
+      display: flex; align-items: center; gap: 10px;
+      background: #020617; border: 1.5px solid #1e293b; border-radius: 12px; padding: 8px 10px;
     }
+    .editor-thumb {
+      width: 54px; height: 42px; border-radius: 8px; background: #fffbeb;
+      border: 1px solid #facc15; object-fit: contain; flex-shrink: 0;
+    }
+    .editor-fields { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+    .editor-fields input[type="text"] {
+      width: 100%; padding: 6px 8px; border-radius: 7px; border: 1px solid #334155;
+      background: #0f172a; color: #fff; font-size: 0.84rem; font-weight: 700;
+    }
+    .editor-actions { display: flex; align-items: center; justify-content: space-between; font-size: 0.74rem; color: #94a3b8; }
+    .file-label {
+      padding: 4px 8px; border-radius: 6px; background: rgba(250, 204, 21, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.5); color: #fef08a; font-weight: 700; cursor: pointer;
+    }
+    .file-label input { display: none; }
 
-    .winner-eyebrow {
-      font-size: 0.8rem;
-      font-weight: 900;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: var(--gold-mid);
-      margin-bottom: 12px;
-    }
-
-    .winner-frame {
-      width: 190px;
-      height: 190px;
-      margin: 0 auto 14px;
-      border-radius: 18px;
-      background: #fffbeb;
-      border: 4px solid var(--gold-mid);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .winner-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      padding: 8px;
-    }
-
-    .winner-title {
-      font-family: Impact, "Arial Black", system-ui, sans-serif;
-      font-size: 2rem;
-      letter-spacing: 1px;
-      color: var(--gold-bright);
-      text-shadow: 0 3px 6px rgba(0, 0, 0, 0.85);
-      margin-bottom: 6px;
-    }
-
-    .winner-tally {
-      font-size: 0.82rem;
-      color: #cbd5e1;
-      margin-bottom: 12px;
-    }
-
-    .winner-ticket-note {
-      display: none;
-      margin-bottom: 12px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(52, 211, 153, 0.5);
-      font-size: 0.78rem;
-      line-height: 1.45;
-      color: #a7f3d0;
-    }
-
-    .winner-ticket-note.visible {
-      display: block;
-    }
-
-    .bundle-links-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .bundle-link-btn {
-      display: block;
-      text-align: center;
-      text-decoration: none;
-      padding: 10px 8px;
-      font-size: 0.82rem;
-      line-height: 1.2;
-    }
-
-    .pin-card {
-      width: 100%;
-      max-width: 380px;
-      background: linear-gradient(180deg, #172554 0%, #090d1f 100%);
-      border: 3px solid var(--gold-mid);
-      border-radius: 20px;
-      padding: 20px;
-      text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92);
-    }
-
-    .pin-input {
-      width: 100%;
-      padding: 11px 14px;
-      margin: 12px 0;
-      border-radius: 10px;
-      background: #020617;
-      border: 2px solid #334155;
-      color: var(--gold-bright);
-      font-size: 1.25rem;
-      font-weight: 900;
-      letter-spacing: 4px;
-      text-align: center;
-    }
-
-    .pin-input:focus {
-      outline: none;
-      border-color: var(--gold-mid);
-    }
-
-    .editor-dialog {
-      width: 100%;
-      max-width: 820px;
-      max-height: 88vh;
-      background: #0b132b;
-      border: 3px solid var(--gold-mid);
-      border-radius: 22px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.92);
-    }
-
-    .editor-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(59, 130, 246, 0.35);
-      margin-bottom: 12px;
-    }
-
-    .editor-title {
-      font-family: Impact, "Arial Black", system-ui, sans-serif;
-      font-size: 1.35rem;
-      letter-spacing: 1px;
-      color: var(--gold-bright);
-    }
-
-    .editor-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(59, 130, 246, 0.35);
-      margin-bottom: 12px;
-    }
-
-    .slots-grid {
-      flex: 1;
-      overflow-y: auto;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-      gap: 10px;
-      padding-right: 4px;
-    }
-
-    .slot-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 10px;
-      border-radius: 12px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(59, 130, 246, 0.4);
-    }
-
-    .slot-num {
-      width: 34px;
-      font-weight: 900;
-      font-size: 0.82rem;
-      color: var(--gold-mid);
-      text-align: center;
-      flex-shrink: 0;
-    }
-
-    .slot-img-btn {
-      position: relative;
-      width: 54px;
-      height: 54px;
-      border-radius: 10px;
-      background: #fffbeb;
-      border: 2px solid var(--gold-mid);
-      overflow: hidden;
-      flex-shrink: 0;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .slot-img-btn img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      padding: 2px;
-    }
-
-    .slot-img-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      color: var(--gold-bright);
-      font-size: 0.6rem;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      transition: opacity 0.15s ease;
-    }
-
-    .slot-img-btn:hover .slot-img-overlay {
-      opacity: 1;
-    }
-
-    .slot-input {
-      flex: 1;
-      min-width: 0;
-      padding: 7px 10px;
-      border-radius: 8px;
-      background: #020617;
-      border: 1px solid #334155;
-      color: #f8fafc;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-
-    .slot-input:focus {
-      outline: none;
-      border-color: var(--gold-mid);
-    }
-
-    .editor-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-top: 12px;
-      margin-top: 12px;
-      border-top: 1px solid rgba(59, 130, 246, 0.35);
-    }
-
-    .toast-banner {
-      position: fixed;
-      top: 72px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-16px);
-      z-index: 80;
-      padding: 9px 18px;
-      border-radius: 999px;
-      background: #0f172a;
-      border: 2px solid var(--gold-mid);
-      color: var(--gold-bright);
-      font-size: 0.78rem;
-      font-weight: 800;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    .toast-banner.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    @media (max-width: 640px) {
-      .spin-gold-btn {
-        width: 100%;
-        min-width: 0;
-        font-size: 1.25rem;
-        padding: 12px 16px;
-      }
-      .wheel-stage {
-        height: min(56vh, 470px);
-      }
-      .bundle-links-row {
-        grid-template-columns: 1fr;
-      }
-    }
+    canvas#confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 55; }
   </style>
 </head>
-<body class="is-locked">
-  <canvas id="confettiCanvas" width="1280" height="800"></canvas>
-  <div class="broadcast-vignette"></div>
-  <div id="tvLiveBug" class="tv-live-bug">
-    <span class="tv-live-dot"></span>
-    <span id="tvLiveLabel">LIVE • SHOWCASE SPIN</span>
-  </div>
-
-  <input type="file" id="bulkImageInput" accept="image/*" multiple style="display:none" />
-  <input type="file" id="singleImageInput" accept="image/*" style="display:none" />
-  <div id="toastBanner" class="toast-banner"></div>
-
-  <div class="studio-viewport">
+<body>
+  <div class="app-shell">
+    <!-- Top Studio Header -->
     <header class="top-bar">
-      <div class="brand-cluster">
-        <div class="title-badge">THE BIG WHEEL</div>
-        <span id="roundBadge" class="round-badge">0 / 50 WON</span>
-        <span id="syncBadge" class="sync-badge" title="Cloud Sync Status">LOCAL MODE</span>
-        <span id="ticketBadge" class="ticket-badge" title="Paid Ticket Status">TICKET</span>
+      <div class="brand-group">
+        <span class="brand-title">★ THE BIG WHEEL ★</span>
+        <span id="syncPill" class="status-pill">⏳ CONNECTING...</span>
+        <span id="rolePill" class="status-pill">📺 VIEWER</span>
       </div>
-
-      <div class="top-controls">
-        <button id="quickUploadBtn" type="button" class="btn btn-gold admin-only">
-          <span>📤 UPLOAD IMAGES</span>
-        </button>
-        <button id="openEditorBtn" type="button" class="btn btn-studio admin-only">
-          <span>🎁 EDIT 50 PRIZES</span>
-        </button>
-        <label class="toggle-switch admin-only" title="Each prize is only won once until all 50 are won">
-          <input type="checkbox" id="noRepeatToggle" checked />
-          <span>No-Repeat Mode</span>
+      <div class="controls-row">
+        <span id="roundCounter" class="status-pill">0 / 20 WON</span>
+        <button id="soundBtn" class="btn-sm active-toggle" type="button">🔊 SOUND ON</button>
+        <button id="noRepeatBtn" class="btn-sm active-toggle admin-only" type="button" style="display:none;">🎯 NO-REPEAT: ON</button>
+        <label id="bulkUploadLabel" class="btn-sm admin-only" style="display:none; cursor:pointer;">
+          📤 UPLOAD IMAGES
+          <input id="bulkUploadInput" type="file" accept="image/*" multiple style="display:none;" />
         </label>
-        <button id="resetRoundBtn" type="button" class="btn btn-studio admin-only" title="Reset current 50-prize round">
-          ↺ RESET
-        </button>
-        <button id="changePasscodeBtn" type="button" class="btn btn-studio admin-only" title="Change Admin Passcode">
-          🔑 PASSCODE
-        </button>
-        <button id="hostLockBtn" type="button" class="btn btn-host locked" title="Unlock Admin Controls with Passcode">
-          🔒 ADMIN LOGIN
-        </button>
-        <button id="muteBtn" type="button" class="btn btn-icon" title="Mute / Unmute Studio Sound">
-          🔊
-        </button>
+        <button id="editPrizesBtn" class="btn-sm admin-only" type="button" style="display:none;">🎁 EDIT 20 PRIZES</button>
+        <button id="resetRoundBtn" class="btn-sm admin-only" type="button" style="display:none;">↺ RESET</button>
       </div>
     </header>
 
-    <main class="stage-center">
-      <div id="cameraRig" class="camera-rig">
-        <div id="wheelStage" class="wheel-stage">
-          <div class="stage-spotlight"></div>
-          <canvas id="wheelCanvas" width="760" height="820"></canvas>
-        </div>
+    <!-- Admin PIN Unlock Bar (only visible when ?view=admin is in URL) -->
+    <div id="adminBar" class="admin-bar">
+      <span id="adminPromptText">🔒 Enter Admin PIN for Christmas Party / Host Controls:</span>
+      <input id="adminPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" />
+      <button id="adminUnlockBtn" class="btn-sm" type="button">UNLOCK</button>
+    </div>
+
+    <!-- Live Winners Ticker -->
+    <div id="tickerBar" class="ticker-bar">
+      <span>🏆 Ready to spin — 20 prizes loaded on the drum!</span>
+    </div>
+
+    <!-- Center Stage -->
+    <main class="stage-viewport">
+      <div id="wheelStage" class="wheel-stage">
+        <canvas id="wheelCanvas" width="760" height="820"></canvas>
       </div>
     </main>
 
+    <!-- Bottom Controls -->
     <footer class="bottom-bar">
-      <div class="bottom-main-row">
-        <div class="led-readout">
-          <div class="led-thumb">
-            <img id="ledPrizeImg" alt="Prize under arrow" />
-          </div>
-          <div class="led-text-col">
-            <div id="ledSubLabel" class="led-label">CURRENTLY POINTING AT • SLOT #1</div>
-            <div id="ledPrizeTitle" class="led-value">SPORTS CAR</div>
-          </div>
-        </div>
-
-        <button id="spinBtn" type="button" class="spin-gold-btn is-locked-btn">
-          🔒 ADMIN PASSCODE REQUIRED
-        </button>
-      </div>
-      <div id="helperHint" class="helper-hint">
-        Viewer Mode • Only an Admin with the passcode or a paid ticket holder can spin the wheel
-      </div>
+      <button id="spinBtn" class="spin-btn hidden" type="button">★ SPIN THE WHEEL ★</button>
+      <a id="buyTicketsLink" class="buy-cta" href="https://bigwheel-payments.beightonjuniorsfc.workers.dev/pay">
+        🎟️ BUY SPINS TO PLAY
+      </a>
+      <div id="hintText" class="hint-text">Watching live — buy a ticket to spin or watch the Christmas party live draw!</div>
     </footer>
   </div>
 
+  <!-- Broadcast Zoom Vignette & Bug -->
+  <div class="broadcast-overlay"></div>
+  <div id="liveBug" class="live-bug"><span class="live-dot"></span><span id="liveBugText">LIVE • SHOWCASE SPIN</span></div>
+  <canvas id="confettiCanvas"></canvas>
+
   <!-- Winner Spotlight Modal -->
   <div id="winnerModal" class="modal-backdrop">
-    <div class="winner-card">
-      <div class="winner-eyebrow">★ CONGRATULATIONS — YOU WON ★</div>
-      <div class="winner-frame">
+    <div class="modal-card">
+      <h2 id="winnerModalHeading">🎉 PRIZE WON! 🎉</h2>
+      <div class="winner-img-frame">
         <img id="winnerModalImg" alt="Winning Prize" />
       </div>
-      <div id="winnerModalTitle" class="winner-title">SPORTS CAR</div>
-      <div id="winnerModalTally" class="winner-tally">Slot #1 • 49 prizes remaining in this round</div>
-      <div id="winnerTicketNote" class="winner-ticket-note"></div>
-      <div style="display:flex; flex-direction:column; gap:10px; margin-top:12px;">
-        <button id="spinAgainTicketBtn" type="button" class="btn btn-gold" style="display:none; width:100%; padding:13px; font-size:0.98rem;">
-          ★ SPIN AGAIN (REMAINING SPINS) ★
-        </button>
-        <div class="bundle-links-row">
-          <a href="https://bigwheel-payments.beightonjuniorsfc.workers.dev/pay?spins=1" target="_top" class="btn btn-gold bundle-link-btn">
-            ★ 1 SPIN ★
-          </a>
-          <a href="https://bigwheel-payments.beightonjuniorsfc.workers.dev/pay?spins=3" target="_top" class="btn btn-gold bundle-link-btn">
-            ★ 3 SPINS ★
-          </a>
-          <a href="https://bigwheel-payments.beightonjuniorsfc.workers.dev/pay?spins=5" target="_top" class="btn btn-gold bundle-link-btn">
-            ★ 5 SPINS ★
-          </a>
-        </div>
-        <a href="https://www.beighton-juniors-fc.co.uk/the-bigwheel-winners-board" target="_top" class="btn btn-studio" style="display:block; text-align:center; text-decoration:none; padding:12px; font-size:0.9rem;">
-          RETURN TO BEIGHTON JUNIORS FC →
-        </a>
-        <button id="closeWinnerBtn" type="button" class="btn" style="width:100%; padding:10px; font-size:0.82rem; opacity:0.85;">
-          CLOSE POPUP
-        </button>
-      </div>
+      <div id="winnerModalTitle" class="winner-prize-name">Prize Name</div>
+      <div id="winnerModalSub" class="winner-sub">Slot #1</div>
+      <button id="closeWinnerBtn" class="spin-btn" style="width:100%;" type="button">CONTINUE</button>
     </div>
   </div>
 
-  <!-- Admin Passcode Unlock / Update Modal -->
-  <div id="pinModal" class="modal-backdrop">
-    <div class="pin-card">
-      <div id="pinModalTitle" class="editor-title" style="margin-bottom:6px;">🔐 ADMIN PASSCODE</div>
-      <p id="pinModalDesc" style="font-size:0.78rem; color:#cbd5e1; line-height:1.4;">
-        Enter the Admin Passcode to unlock spinning, uploading images, editing prizes, and resetting the wheel.
-      </p>
-      <input type="password" id="pinInput" class="pin-input" maxlength="16" placeholder="••••" />
-      <div style="display:flex; gap:8px; margin-top:6px;">
-        <button id="cancelPinBtn" type="button" class="btn btn-studio" style="flex:1; padding:10px;">CANCEL</button>
-        <button id="confirmPinBtn" type="button" class="btn btn-gold" style="flex:1; padding:10px;">UNLOCK</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 50-Prize Editor Modal -->
+  <!-- 20-Prize Editor Modal (Admin Only) -->
   <div id="editorModal" class="modal-backdrop">
-    <div class="editor-dialog">
-      <div class="editor-top">
-        <div class="editor-title">🎁 EDIT 50 SHOWCASE PRIZES</div>
-        <button id="closeEditorBtn" type="button" class="btn btn-studio">✕ CLOSE</button>
-      </div>
-
-      <div class="editor-toolbar">
-        <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <button id="editorBulkUploadBtn" type="button" class="btn btn-gold">
-            📤 UPLOAD UP TO 50 IMAGES
-          </button>
-          <button id="restoreDefaultsBtn" type="button" class="btn btn-studio">
-            ↺ RESTORE 50 DEFAULT PRIZES
-          </button>
-        </div>
-        <span style="font-size:0.74rem; color:#fde047; font-weight:700;">
-          Click any prize image to upload/replace it
-        </span>
-      </div>
-
-      <div id="slotsGrid" class="slots-grid"></div>
-
-      <div class="editor-footer">
-        <span id="editorSaveHint" style="font-size:0.75rem; color:#94a3b8;">50 Drum Panels • Syncs automatically</span>
-        <button id="saveEditorBtn" type="button" class="btn btn-gold" style="padding:10px 22px;">
-          ✓ DONE &amp; SAVE
-        </button>
+    <div class="modal-card" style="max-width:520px;">
+      <h2>🎁 EDIT 20 WHEEL PRIZES</h2>
+      <p style="font-size:0.8rem; color:#cbd5e1; margin-bottom:8px;">
+        Upload custom photos or edit prize titles. Changes sync live to all players and viewers.
+      </p>
+      <div id="editorList" class="editor-list"></div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button id="restoreDefaultsBtn" class="btn-sm" style="flex:1; padding:10px;" type="button">RESTORE 20 STARTERS</button>
+        <button id="closeEditorBtn" class="spin-btn" style="flex:1; padding:10px; font-size:1rem;" type="button">DONE</button>
       </div>
     </div>
   </div>
 
   <script type="module">
-    /* =========================================================================
-       STEP 1: FIREBASE WEB APP CONFIG
-       ========================================================================= */
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot,
+      runTransaction
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. PASTE YOUR FIREBASE WEB APP CONFIG BELOW
+    // =========================================================================
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyCETqsg4Ay-5XeEc2cT9GMA_9eJCKRGeqk",
       authDomain: "bigwheel-86385.firebaseapp.com",
@@ -1026,2224 +360,1076 @@
       measurementId: "G-X711VEJSTL"
     };
 
-    /* =========================================================================
-       STEP 2: CLOUDFLARE WORKER URL FOR SUMUP PAYMENTS & WINNER EMAIL
-       ========================================================================= */
+    // Your Cloudflare Payments Worker URL
     const WORKER_BASE_URL = "https://bigwheel-payments.beightonjuniorsfc.workers.dev";
-    const DEFAULT_ADMIN_PASSCODE = "1985";
+    const GAME_DOC_PATH = ["games", "big-wheel-main"];
 
-    /* =========================================================================
-       CONSTANTS & DOM REFERENCES
-       ========================================================================= */
-    const PANEL_COUNT = 50;
-    const TAU = Math.PI * 2;
-    const CANVAS_W = 760;
-    const CANVAS_H = 820;
-    const STORAGE_KEY = "big_wheel_1980s_synced_50_v1";
-    const HOST_PIN_STORAGE_KEY = "big_wheel_admin_unlocked_passcode";
-    const FIRESTORE_DOC_PATH = ["games", "big-wheel-main"];
+    // =========================================================================
+    // 2. URL PARAMS & MODE DETECTION
+    // =========================================================================
+    const params = new URLSearchParams(window.location.search);
+    const isAdminUrl = params.get("view") === "admin" || params.get("admin") === "1";
+    const ticketId = (params.get("ticket") || "").trim();
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const activeTicket = (urlParams.get("ticket") || "").trim();
+    let isAdminUnlocked = false;
+    let storedAdminPin = "1234";
+    let ticketState = {
+      valid: false,
+      spinsRemaining: 0,
+      totalSpins: 0,
+      playerName: ""
+    };
 
-    const wheelCanvas = document.getElementById("wheelCanvas");
-    const wheelCtx = wheelCanvas.getContext("2d");
-    const confettiCanvas = document.getElementById("confettiCanvas");
-    const confettiCtx = confettiCanvas.getContext("2d");
+    // =========================================================================
+    // 3. STATE & 20 SYNCHRONOUS VECTOR STARTER PRIZES
+    // =========================================================================
+    const PANEL_COUNT = 20;
+    const TWO_PI = Math.PI * 2;
+    const STEP_ANGLE = TWO_PI / PANEL_COUNT;
 
-    const cameraRig = document.getElementById("cameraRig");
-    const wheelStage = document.getElementById("wheelStage");
-    const tvLiveLabel = document.getElementById("tvLiveLabel");
+    const STARTER_TITLES = [
+      "£50 Cash Jackpot", "Luxury Hamper", "Smart Speaker", "£20 Voucher",
+      "Prosecco Gift Box", "Cinema Tickets", "Chocolate Tower", "£10 Cash",
+      "Football Shirt", "Mystery Box", "Coffee Machine", "Spa Day Pass",
+      "Wireless Earbuds", "£25 Gift Card", "Family Board Game", "Sweet Jar",
+      "Pizza Night Voucher", "Bluetooth Light", "Matchday Scarf", "Grand Star Prize"
+    ];
 
-    const roundBadge = document.getElementById("roundBadge");
-    const syncBadge = document.getElementById("syncBadge");
-    const ticketBadge = document.getElementById("ticketBadge");
-    const quickUploadBtn = document.getElementById("quickUploadBtn");
-    const openEditorBtn = document.getElementById("openEditorBtn");
-    const noRepeatToggle = document.getElementById("noRepeatToggle");
-    const resetRoundBtn = document.getElementById("resetRoundBtn");
-    const changePasscodeBtn = document.getElementById("changePasscodeBtn");
-    const hostLockBtn = document.getElementById("hostLockBtn");
-    const muteBtn = document.getElementById("muteBtn");
-    const helperHint = document.getElementById("helperHint");
-
-    const ledPrizeImg = document.getElementById("ledPrizeImg");
-    const ledSubLabel = document.getElementById("ledSubLabel");
-    const ledPrizeTitle = document.getElementById("ledPrizeTitle");
-    const spinBtn = document.getElementById("spinBtn");
-
-    const winnerModal = document.getElementById("winnerModal");
-    const winnerModalImg = document.getElementById("winnerModalImg");
-    const winnerModalTitle = document.getElementById("winnerModalTitle");
-    const winnerModalTally = document.getElementById("winnerModalTally");
-    const winnerTicketNote = document.getElementById("winnerTicketNote");
-    const spinAgainTicketBtn = document.getElementById("spinAgainTicketBtn");
-    const closeWinnerBtn = document.getElementById("closeWinnerBtn");
-
-    const pinModal = document.getElementById("pinModal");
-    const pinModalTitle = document.getElementById("pinModalTitle");
-    const pinModalDesc = document.getElementById("pinModalDesc");
-    const pinInput = document.getElementById("pinInput");
-    const cancelPinBtn = document.getElementById("cancelPinBtn");
-    const confirmPinBtn = document.getElementById("confirmPinBtn");
-
-    const editorModal = document.getElementById("editorModal");
-    const closeEditorBtn = document.getElementById("closeEditorBtn");
-    const saveEditorBtn = document.getElementById("saveEditorBtn");
-    const editorBulkUploadBtn = document.getElementById("editorBulkUploadBtn");
-    const restoreDefaultsBtn = document.getElementById("restoreDefaultsBtn");
-    const slotsGrid = document.getElementById("slotsGrid");
-    const editorSaveHint = document.getElementById("editorSaveHint");
-
-    const bulkImageInput = document.getElementById("bulkImageInput");
-    const singleImageInput = document.getElementById("singleImageInput");
-    const toastBanner = document.getElementById("toastBanner");
-
-    /* =========================================================================
-       SYNCHRONOUS OFFSCREEN-CANVAS STARTER PRIZES (FRAME-1 RENDER)
-       ========================================================================= */
-    function drawStarterPrizeArtwork(ctx, type, w, h) {
-      const cx = w / 2;
-      const cy = h / 2 - 6;
-      ctx.save();
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-
-      switch (type) {
-        case "car": {
-          ctx.fillStyle = "#dc2626";
-          ctx.beginPath();
-          ctx.moveTo(cx - 64, cy + 16);
-          ctx.lineTo(cx - 56, cy - 2);
-          ctx.lineTo(cx - 26, cy - 22);
-          ctx.lineTo(cx + 22, cy - 22);
-          ctx.lineTo(cx + 54, cy - 2);
-          ctx.lineTo(cx + 66, cy + 16);
-          ctx.closePath();
-          ctx.fill();
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = "#7f1d1d";
-          ctx.stroke();
-
-          ctx.fillStyle = "#bae6fd";
-          ctx.beginPath();
-          ctx.moveTo(cx - 22, cy - 17);
-          ctx.lineTo(cx + 18, cy - 17);
-          ctx.lineTo(cx + 34, cy - 3);
-          ctx.lineTo(cx - 34, cy - 3);
-          ctx.closePath();
-          ctx.fill();
-
-          [-36, 36].forEach((dx) => {
-            ctx.fillStyle = "#0f172a";
-            ctx.beginPath();
-            ctx.arc(cx + dx, cy + 18, 15, 0, TAU);
-            ctx.fill();
-            ctx.fillStyle = "#e2e8f0";
-            ctx.beginPath();
-            ctx.arc(cx + dx, cy + 18, 7, 0, TAU);
-            ctx.fill();
-          });
-          break;
-        }
-        case "cruise": {
-          ctx.fillStyle = "#0284c7";
-          ctx.fillRect(cx - 68, cy + 14, 136, 18);
-          ctx.fillStyle = "#0f172a";
-          ctx.beginPath();
-          ctx.moveTo(cx - 62, cy - 2);
-          ctx.lineTo(cx + 62, cy - 2);
-          ctx.lineTo(cx + 46, cy + 16);
-          ctx.lineTo(cx - 46, cy + 16);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = "#f8fafc";
-          ctx.fillRect(cx - 44, cy - 16, 88, 14);
-          ctx.fillRect(cx - 28, cy - 28, 56, 12);
-          ctx.fillStyle = "#ef4444";
-          ctx.fillRect(cx - 10, cy - 40, 16, 12);
-          break;
-        }
-        case "tropical": {
-          ctx.fillStyle = "#fde047";
-          ctx.beginPath();
-          ctx.arc(cx + 34, cy - 22, 16, 0, TAU);
-          ctx.fill();
-          ctx.fillStyle = "#0284c7";
-          ctx.fillRect(cx - 66, cy + 10, 132, 22);
-          ctx.fillStyle = "#fef3c7";
-          ctx.beginPath();
-          ctx.ellipse(cx - 12, cy + 14, 52, 14, 0, Math.PI, TAU);
-          ctx.fill();
-          ctx.strokeStyle = "#78350f";
-          ctx.lineWidth = 5;
-          ctx.beginPath();
-          ctx.moveTo(cx - 22, cy + 8);
-          ctx.quadraticCurveTo(cx - 26, cy - 16, cx - 14, cy - 30);
-          ctx.stroke();
-          ctx.fillStyle = "#16a34a";
-          [-0.7, -0.2, 0.3, 0.8].forEach((a) => {
-            ctx.save();
-            ctx.translate(cx - 14, cy - 30);
-            ctx.rotate(a);
-            ctx.beginPath();
-            ctx.ellipse(14, 0, 16, 5, 0, 0, TAU);
-            ctx.fill();
-            ctx.restore();
-          });
-          break;
-        }
-        case "tv": {
-          ctx.fillStyle = "#334155";
-          ctx.fillRect(cx - 56, cy - 30, 112, 62);
-          ctx.strokeStyle = "#facc15";
-          ctx.lineWidth = 3;
-          ctx.strokeRect(cx - 56, cy - 30, 112, 62);
-          const tvGrad = ctx.createLinearGradient(cx - 48, cy - 22, cx + 48, cy + 24);
-          tvGrad.addColorStop(0, "#38bdf8");
-          tvGrad.addColorStop(0.5, "#a855f7");
-          tvGrad.addColorStop(1, "#f43f5e");
-          ctx.fillStyle = tvGrad;
-          ctx.fillRect(cx - 48, cy - 22, 96, 46);
-          ctx.fillStyle = "#0f172a";
-          ctx.fillRect(cx - 24, cy + 32, 48, 7);
-          break;
-        }
-        case "ring": {
-          ctx.strokeStyle = "#facc15";
-          ctx.lineWidth = 8;
-          ctx.beginPath();
-          ctx.arc(cx, cy + 10, 24, 0, TAU);
-          ctx.stroke();
-          ctx.fillStyle = "#38bdf8";
-          ctx.beginPath();
-          ctx.moveTo(cx, cy - 34);
-          ctx.lineTo(cx + 20, cy - 18);
-          ctx.lineTo(cx, cy - 4);
-          ctx.lineTo(cx - 20, cy - 18);
-          ctx.closePath();
-          ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          break;
-        }
-        case "stereo": {
-          ctx.fillStyle = "#1e293b";
-          ctx.fillRect(cx - 64, cy - 22, 128, 50);
-          ctx.strokeStyle = "#94a3b8";
-          ctx.lineWidth = 3;
-          ctx.strokeRect(cx - 64, cy - 22, 128, 50);
-          [-40, 40].forEach((dx) => {
-            ctx.fillStyle = "#0f172a";
-            ctx.beginPath();
-            ctx.arc(cx + dx, cy + 4, 17, 0, TAU);
-            ctx.fill();
-            ctx.strokeStyle = "#facc15";
-            ctx.lineWidth = 2.5;
-            ctx.stroke();
-          });
-          ctx.fillStyle = "#38bdf8";
-          ctx.fillRect(cx - 16, cy - 12, 32, 12);
-          ctx.fillStyle = "#334155";
-          ctx.fillRect(cx - 16, cy + 5, 32, 14);
-          break;
-        }
-        case "kitchen": {
-          ctx.fillStyle = "#cbd5e1";
-          ctx.fillRect(cx - 52, cy - 32, 44, 66);
-          ctx.fillRect(cx - 2, cy - 14, 54, 48);
-          ctx.strokeStyle = "#475569";
-          ctx.lineWidth = 2.5;
-          ctx.strokeRect(cx - 52, cy - 32, 44, 66);
-          ctx.strokeRect(cx - 2, cy - 14, 54, 48);
-          ctx.fillStyle = "#0f172a";
-          ctx.fillRect(cx + 6, cy - 2, 38, 22);
-          break;
-        }
-        case "cash": {
-          ctx.fillStyle = "#16a34a";
-          ctx.fillRect(cx - 58, cy - 24, 116, 52);
-          ctx.strokeStyle = "#14532d";
-          ctx.lineWidth = 3;
-          ctx.strokeRect(cx - 58, cy - 24, 116, 52);
-          ctx.fillStyle = "#fef08a";
-          ctx.fillRect(cx - 14, cy - 24, 28, 52);
-          ctx.fillStyle = "#14532d";
-          ctx.font = "900 32px Impact, Arial Black, sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText("£", cx, cy + 2);
-          break;
-        }
-        case "watch": {
-          ctx.fillStyle = "#92400e";
-          ctx.fillRect(cx - 16, cy - 42, 32, 84);
-          ctx.fillStyle = "#facc15";
-          ctx.beginPath();
-          ctx.arc(cx, cy, 27, 0, TAU);
-          ctx.fill();
-          ctx.fillStyle = "#0f172a";
-          ctx.beginPath();
-          ctx.arc(cx, cy, 20, 0, TAU);
-          ctx.fill();
-          ctx.strokeStyle = "#fde047";
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.lineTo(cx, cy - 13);
-          ctx.moveTo(cx, cy);
-          ctx.lineTo(cx + 10, cy + 4);
-          ctx.stroke();
-          break;
-        }
-        case "camper": {
-          ctx.fillStyle = "#fef3c7";
-          ctx.beginPath();
-          ctx.roundRect(cx - 62, cy - 22, 124, 42, 10);
-          ctx.fill();
-          ctx.strokeStyle = "#b45309";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-          ctx.fillStyle = "#ea580c";
-          ctx.fillRect(cx - 60, cy - 2, 120, 10);
-          ctx.fillStyle = "#38bdf8";
-          ctx.fillRect(cx + 26, cy - 16, 28, 14);
-          [-36, 36].forEach((dx) => {
-            ctx.fillStyle = "#0f172a";
-            ctx.beginPath();
-            ctx.arc(cx + dx, cy + 22, 13, 0, TAU);
-            ctx.fill();
-          });
-          break;
-        }
-        case "jetski": {
-          ctx.fillStyle = "#06b6d4";
-          ctx.fillRect(cx - 66, cy + 16, 132, 14);
-          ctx.fillStyle = "#f97316";
-          ctx.beginPath();
-          ctx.moveTo(cx - 54, cy + 14);
-          ctx.lineTo(cx - 36, cy - 6);
-          ctx.lineTo(cx + 12, cy - 6);
-          ctx.lineTo(cx + 56, cy + 6);
-          ctx.lineTo(cx + 44, cy + 16);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = "#0f172a";
-          ctx.fillRect(cx - 24, cy - 18, 22, 12);
-          break;
-        }
-        case "wardrobe": {
-          ctx.fillStyle = "#7c3aed";
-          ctx.beginPath();
-          ctx.moveTo(cx - 22, cy - 28);
-          ctx.lineTo(cx + 22, cy - 28);
-          ctx.lineTo(cx + 42, cy + 32);
-          ctx.lineTo(cx - 42, cy + 32);
-          ctx.closePath();
-          ctx.fill();
-          ctx.strokeStyle = "#facc15";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-          ctx.fillStyle = "#f43f5e";
-          ctx.fillRect(cx + 16, cy - 4, 34, 36);
-          break;
-        }
-        case "arcade": {
-          ctx.fillStyle = "#1d4ed8";
-          ctx.beginPath();
-          ctx.moveTo(cx - 32, cy + 36);
-          ctx.lineTo(cx - 32, cy - 36);
-          ctx.lineTo(cx + 22, cy - 36);
-          ctx.lineTo(cx + 32, cy - 12);
-          ctx.lineTo(cx + 32, cy + 36);
-          ctx.closePath();
-          ctx.fill();
-          ctx.strokeStyle = "#facc15";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-          ctx.fillStyle = "#090d1f";
-          ctx.fillRect(cx - 22, cy - 26, 40, 26);
-          ctx.fillStyle = "#22d3ee";
-          ctx.fillRect(cx - 16, cy - 20, 10, 10);
-          ctx.fillStyle = "#ef4444";
-          ctx.beginPath();
-          ctx.arc(cx + 8, cy + 8, 5, 0, TAU);
-          ctx.fill();
-          break;
-        }
-        case "piano": {
-          ctx.fillStyle = "#0f172a";
-          ctx.beginPath();
-          ctx.moveTo(cx - 56, cy + 16);
-          ctx.lineTo(cx - 56, cy - 26);
-          ctx.quadraticCurveTo(cx + 10, cy - 30, cx + 56, cy + 2);
-          ctx.lineTo(cx + 56, cy + 16);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(cx - 52, cy + 8, 66, 8);
-          ctx.fillStyle = "#334155";
-          ctx.fillRect(cx - 48, cy + 16, 7, 18);
-          ctx.fillRect(cx + 42, cy + 16, 7, 18);
-          break;
-        }
-        case "bike": {
-          [-36, 36].forEach((dx) => {
-            ctx.strokeStyle = "#0f172a";
-            ctx.lineWidth = 5;
-            ctx.beginPath();
-            ctx.arc(cx + dx, cy + 16, 18, 0, TAU);
-            ctx.stroke();
-          });
-          ctx.strokeStyle = "#16a34a";
-          ctx.lineWidth = 5;
-          ctx.beginPath();
-          ctx.moveTo(cx - 36, cy + 16);
-          ctx.lineTo(cx - 8, cy - 12);
-          ctx.lineTo(cx + 24, cy - 12);
-          ctx.lineTo(cx + 36, cy + 16);
-          ctx.moveTo(cx - 8, cy - 12);
-          ctx.lineTo(cx + 4, cy + 16);
-          ctx.stroke();
-          break;
-        }
-        case "gold": {
-          const bars = [[-44, 10], [4, 10], [-20, -16]];
-          bars.forEach((b) => {
-            ctx.fillStyle = "#eab308";
-            ctx.beginPath();
-            ctx.moveTo(cx + b[0], cy + b[1] + 18);
-            ctx.lineTo(cx + b[0] + 10, cy + b[1]);
-            ctx.lineTo(cx + b[0] + 46, cy + b[1]);
-            ctx.lineTo(cx + b[0] + 56, cy + b[1] + 18);
-            ctx.closePath();
-            ctx.fill();
-            ctx.strokeStyle = "#854d0e";
-            ctx.lineWidth = 2.5;
-            ctx.stroke();
-          });
-          break;
-        }
-        case "dining": {
-          ctx.fillStyle = "#92400e";
-          ctx.fillRect(cx - 46, cy - 4, 92, 10);
-          ctx.fillRect(cx - 34, cy + 6, 8, 26);
-          ctx.fillRect(cx + 26, cy + 6, 8, 26);
-          ctx.fillStyle = "#b45309";
-          ctx.fillRect(cx - 64, cy - 22, 14, 54);
-          ctx.fillRect(cx + 50, cy - 22, 14, 54);
-          break;
-        }
-        case "spa": {
-          [-0.55, -0.28, 0, 0.28, 0.55].forEach((ang) => {
-            ctx.save();
-            ctx.translate(cx, cy + 18);
-            ctx.rotate(ang);
-            ctx.fillStyle = "#ec4899";
-            ctx.beginPath();
-            ctx.ellipse(0, -24, 11, 26, 0, 0, TAU);
-            ctx.fill();
-            ctx.restore();
-          });
-          break;
-        }
-        case "camera": {
-          ctx.fillStyle = "#1e293b";
-          ctx.beginPath();
-          ctx.roundRect(cx - 48, cy - 20, 96, 52, 10);
-          ctx.fill();
-          ctx.fillStyle = "#334155";
-          ctx.fillRect(cx - 22, cy - 30, 44, 12);
-          ctx.fillStyle = "#38bdf8";
-          ctx.beginPath();
-          ctx.arc(cx, cy + 6, 20, 0, TAU);
-          ctx.fill();
-          ctx.strokeStyle = "#f8fafc";
-          ctx.lineWidth = 4;
-          ctx.stroke();
-          break;
-        }
-        default: {
-          ctx.fillStyle = "#dc2626";
-          ctx.fillRect(cx - 38, cy - 16, 76, 48);
-          ctx.fillStyle = "#b91c1c";
-          ctx.fillRect(cx - 44, cy - 28, 88, 14);
-          ctx.fillStyle = "#facc15";
-          ctx.fillRect(cx - 8, cy - 28, 16, 60);
-          ctx.fillRect(cx - 38, cy + 2, 76, 12);
-          break;
-        }
-      }
-      ctx.restore();
-    }
-
-    function createOffscreenPrizeCanvas(name, iconType, bgTint) {
+    function buildStarterImage(index) {
       const c = document.createElement("canvas");
       c.width = 240;
-      c.height = 190;
-      const ctx = c.getContext("2d");
+      c.height = 170;
+      const g = c.getContext("2d");
+      const hues = [0, 28, 45, 140, 200, 265, 325];
+      const hue = hues[index % hues.length];
 
-      const grad = ctx.createRadialGradient(120, 80, 10, 120, 95, 130);
-      grad.addColorStop(0, "#ffffff");
-      grad.addColorStop(0.68, "#fef9c3");
-      grad.addColorStop(1, bgTint);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 240, 190);
+      const grad = g.createLinearGradient(0, 0, 240, 170);
+      grad.addColorStop(0, `hsl(${hue}, 82%, 52%)`);
+      grad.addColorStop(1, `hsl(${(hue + 35) % 360}, 85%, 30%)`);
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 240, 170);
 
-      drawStarterPrizeArtwork(ctx, iconType, 240, 155);
+      g.strokeStyle = "#fef08a";
+      g.lineWidth = 6;
+      g.strokeRect(6, 6, 228, 158);
 
-      ctx.fillStyle = "#090d1f";
-      ctx.fillRect(8, 146, 224, 36);
-      ctx.strokeStyle = "#facc15";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(8, 146, 224, 36);
+      // Gift box / trophy emblem
+      g.fillStyle = "rgba(255,255,255,0.2)";
+      g.beginPath();
+      g.arc(120, 82, 54, 0, TWO_PI);
+      g.fill();
 
-      ctx.fillStyle = "#fef08a";
-      ctx.font = "900 15px Impact, Arial Black, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(name, 120, 164, 210);
+      g.fillStyle = "#fef08a";
+      g.font = "900 44px Impact, 'Arial Black', sans-serif";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText(`#${index + 1}`, 120, 76);
 
-      return c;
+      g.fillStyle = "#ffffff";
+      g.font = "800 15px system-ui, sans-serif";
+      g.fillText("PRIZE SLOT", 120, 124);
+
+      return c.toDataURL("image/jpeg", 0.82);
     }
 
-    function buildDefaultPrizes() {
-      const baseSpecs = [
-        ["SPORTS CAR", "car", "#fecaca"],
-        ["DREAM CRUISE", "cruise", "#bae6fd"],
-        ["TROPICAL VACATION", "tropical", "#fed7aa"],
-        ["BIG SCREEN TV", "tv", "#ddd6fe"],
-        ["DIAMOND RING", "ring", "#bae6fd"],
-        ["STEREO SYSTEM", "stereo", "#c7d2fe"],
-        ["KITCHEN MAKEOVER", "kitchen", "#e2e8f0"],
-        ["CASH JACKPOT", "cash", "#bbf7d0"],
-        ["LUXURY WATCH", "watch", "#fde68a"],
-        ["CAMPER VAN", "camper", "#fed7aa"],
-        ["JET SKI", "jetski", "#bae6fd"],
-        ["DESIGNER WARDROBE", "wardrobe", "#e9d5ff"],
-        ["HOME ARCADE", "arcade", "#bfdbfe"],
-        ["GRAND PIANO", "piano", "#cbd5e1"],
-        ["MOUNTAIN BIKE", "bike", "#bbf7d0"],
-        ["GOLD BARS", "gold", "#fef08a"],
-        ["DINING SET", "dining", "#fde68a"],
-        ["SPA RETREAT", "spa", "#fbcfe8"],
-        ["CAMERA KIT", "camera", "#cbd5e1"],
-        ["MYSTERY BONUS", "mystery", "#fecaca"]
-      ];
-
-      const list = [];
-      for (let i = 0; i < PANEL_COUNT; i++) {
-        const s = baseSpecs[i % baseSpecs.length];
-        const label = i < baseSpecs.length ? s[0] : `${s[0]} #${i + 1}`;
-        list.push({
-          id: "starter_" + (i + 1),
-          name: label,
-          dataUrl: "",
-          source: createOffscreenPrizeCanvas(label, s[1], s[2])
-        });
-      }
-      return list;
+    function createDefaultPrizes() {
+      return STARTER_TITLES.map((title, i) => ({
+        title,
+        image: buildStarterImage(i)
+      }));
     }
 
-    /* =========================================================================
-       GAME STATE, MULTI-SPIN TICKET STATE & CLOUD SYNC STATE
-       ========================================================================= */
-    let prizes = buildDefaultPrizes();
-    let currentRotation = 0;
-    let angularVelocity = 0;
-    let isSpinning = false;
-    let spinStartTime = 0;
-    let spinDuration = 12200;
-    let spinStartRot = 0;
-    let spinTargetRot = 0;
-    let lastPegIndex = 0;
-    let flapperAngle = 0;
-    let flapperVel = 0;
-    let winningIndex = -1;
-    let marqueeTick = 0;
-    let bulbFlashBoost = 0;
-    let wonIndices = new Set();
-    let isMuted = false;
-    let editingSlotIndex = -1;
-    let lastFrameTime = performance.now();
-    let visibleHitboxes = [];
-    let zoomPhase = "idle";
-    let zoomReleaseTimer = null;
+    let prizes = createDefaultPrizes();
+    let drawnIndices = [];
+    let noRepeatMode = true;
+    let recentWinners = [];
+    let lastHandledBroadcastId = null;
 
-    // Multi-Spin Paid Ticket & Email Notification State
-    let spinsRemaining = 0;
-    let totalTicketSpins = 0;
-    let currentSpinUsedTicket = false;
-    let currentSpinNumber = 0;
-    let ticketStatusMessage = "";
-
-    // Cloud Sync & Admin Passcode Lock State (LOCKED BY DEFAULT)
-    let cloudEnabled = false;
-    let firestoreDocRef = null;
-    let setDocFn = null;
-    let lastHandledSpinId = null;
-    let adminPasscode = DEFAULT_ADMIN_PASSCODE;
-    let isAdminUnlocked = false;
-    let pinModalMode = "unlock";
-
-    try {
-      const savedSessionPasscode = sessionStorage.getItem(HOST_PIN_STORAGE_KEY);
-      if (savedSessionPasscode && savedSessionPasscode === adminPasscode) {
-        isAdminUnlocked = true;
-      }
-    } catch (e) {}
-
-    /* =========================================================================
-       MULTI-SPIN PAID TICKET VERIFICATION & WINNER EMAIL NOTIFICATION
-       ========================================================================= */
-    function isWorkerConfigured() {
-      return (
-        Boolean(WORKER_BASE_URL) &&
-        !WORKER_BASE_URL.includes("your-worker.your-subdomain")
-      );
+    const imageCache = new Map();
+    function getCachedImage(src) {
+      if (!src) return null;
+      if (imageCache.has(src)) return imageCache.get(src);
+      const img = new Image();
+      img.src = src;
+      imageCache.set(src, img);
+      return img;
     }
 
-    function formatSpinsLabel(count) {
-      return `${count} ${count === 1 ? "SPIN" : "SPINS"}`;
-    }
+    // =========================================================================
+    // 4. FIREBASE FIRESTORE INITIALIZATION & REAL-TIME SYNC
+    // =========================================================================
+    let db = null;
+    let gameDocRef = null;
+    const isFirebaseConfigured =
+      FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("PASTE_");
 
-    async function initPaidTicketIfPresent() {
-      if (!activeTicket) return;
+    const syncPill = document.getElementById("syncPill");
 
-      ticketBadge.classList.add("visible");
-      ticketBadge.textContent = "CHECKING TICKET...";
-      ticketStatusMessage = "Verifying your SumUp payment ticket...";
-      updateHostButtonUI();
-
-      if (!isWorkerConfigured()) {
-        ticketBadge.textContent = "WORKER NOT SET";
-        ticketStatusMessage = "Payment server URL is not configured yet.";
-        updateHostButtonUI();
-        return;
-      }
-
+    if (isFirebaseConfigured) {
       try {
-        const res = await fetch(
-          `${WORKER_BASE_URL}/verify-ticket?ticket=${encodeURIComponent(activeTicket)}`
-        );
-        const data = await res.json();
-
-        const remaining = Number(data.spinsRemaining ?? (data.valid ? 1 : 0));
-        const total = Number(data.totalSpins ?? Math.max(remaining, 1));
-
-        if (data.valid && remaining > 0) {
-          spinsRemaining = remaining;
-          totalTicketSpins = total;
-          ticketBadge.textContent = `🎟 ${formatSpinsLabel(spinsRemaining)} LEFT`;
-          ticketStatusMessage = `Payment verified (${activeTicket}) • ${formatSpinsLabel(spinsRemaining)} of ${totalTicketSpins} ready!`;
-          showToast(`Payment verified! You have ${formatSpinsLabel(spinsRemaining)} on this ticket.`);
-        } else if (data.reason === "already_used" || (activeTicket && remaining <= 0 && data.paid)) {
-          spinsRemaining = 0;
-          totalTicketSpins = total;
-          ticketBadge.textContent = "✓ ALL SPINS USED";
-          ticketStatusMessage = `Ticket ${activeTicket} has used all ${totalTicketSpins} of its spins.`;
-        } else {
-          spinsRemaining = 0;
-          ticketBadge.textContent = "PENDING PAYMENT";
-          ticketStatusMessage = "Payment not yet confirmed. If you just paid on SumUp, wait a few seconds and refresh.";
-        }
-      } catch (err) {
-        console.warn("Ticket verification failed:", err);
-        ticketBadge.textContent = "Payment not completed";
-        ticketStatusMessage = "Could not verify payment ticket. Please refresh the page.";
-      }
-
-      updateHostButtonUI();
-    }
-
-    async function notifyWinnerByEmail(ticket, prizeName, slotNumber, spinNumber, remainingAfterSpin) {
-      if (!ticket || !isWorkerConfigured()) return false;
-      try {
-        const res = await fetch(`${WORKER_BASE_URL}/winner-email`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ticket,
-            prizeName,
-            slotNumber,
-            spinNumber,
-            spinsRemaining: remainingAfterSpin
-          }),
-        });
-        const data = await res.json();
-        return Boolean(res.ok && data.ok);
-      } catch (err) {
-        console.warn("Winner email notification failed:", err);
-        return false;
-      }
-    }
-
-    /* =========================================================================
-       ADMIN PASSCODE + MULTI-SPIN PAID TICKET SPIN GUARD
-       ========================================================================= */
-    function updateHostButtonUI() {
-      if (isAdminUnlocked) {
-        document.body.classList.remove("is-locked");
-        hostLockBtn.textContent = "🔓 ADMIN (LOCK)";
-        hostLockBtn.classList.remove("locked");
-        hostLockBtn.title = "Admin unlocked — click to lock controls for viewers";
-
-        spinBtn.classList.remove("is-locked-btn");
-        spinBtn.textContent = "★ SPIN THE WHEEL ★";
-        spinBtn.disabled = isSpinning || winnerModal.classList.contains("open") || editorModal.classList.contains("open");
-        helperHint.textContent = "Admin Mode • Click SPIN THE WHEEL to spin • Click any panel when stopped to customize";
-        return;
-      }
-
-      document.body.classList.add("is-locked");
-      hostLockBtn.textContent = "🔒 ADMIN LOGIN";
-      hostLockBtn.classList.add("locked");
-      hostLockBtn.title = "Enter Admin Passcode to manage prizes";
-
-      if (spinsRemaining > 0) {
-        spinBtn.classList.remove("is-locked-btn");
-        spinBtn.textContent = spinsRemaining === 1
-          ? "★ SPIN YOUR FINAL TICKET SPIN ★"
-          : `★ SPIN (${spinsRemaining} SPINS LEFT) ★`;
-        spinBtn.disabled = isSpinning || winnerModal.classList.contains("open");
-        helperHint.textContent = ticketStatusMessage || `${formatSpinsLabel(spinsRemaining)} remaining on ticket ${activeTicket}`;
-      } else if (activeTicket && totalTicketSpins > 0) {
-        spinBtn.classList.add("is-locked-btn");
-        spinBtn.textContent = "✓ ALL TICKET SPINS USED";
-        spinBtn.disabled = true;
-        helperHint.textContent = ticketStatusMessage || `All ${totalTicketSpins} spins on this ticket have been used`;
-      } else if (activeTicket) {
-        spinBtn.classList.add("is-locked-btn");
-        spinBtn.textContent = "⏳ VERIFYING PAYMENT TICKET...";
-        spinBtn.disabled = true;
-        helperHint.textContent = ticketStatusMessage || "Verifying payment ticket...";
-      } else {
-        spinBtn.classList.add("is-locked-btn");
-        spinBtn.textContent = "🔒 ADMIN PASSCODE REQUIRED";
-        spinBtn.disabled = isSpinning;
-        helperHint.textContent = "Viewer Mode • Only a paid ticket holder or an Admin with the passcode can spin";
-      }
-    }
-
-    function openPinModal(mode = "unlock") {
-      pinModalMode = mode;
-      pinInput.value = "";
-
-      if (mode === "change") {
-        pinModalTitle.textContent = "🔑 CHANGE ADMIN PASSCODE";
-        pinModalDesc.textContent = "Enter a new Admin Passcode. All devices synced via Firebase will immediately require this new passcode.";
-        confirmPinBtn.textContent = "SAVE PASSCODE";
-      } else if (isAdminUnlocked) {
-        isAdminUnlocked = false;
-        try { sessionStorage.removeItem(HOST_PIN_STORAGE_KEY); } catch (e) {}
-        updateHostButtonUI();
-        showToast("Admin locked — controls are now restricted.");
-        return;
-      } else {
-        pinModalTitle.textContent = "🔐 ADMIN PASSCODE";
-        pinModalDesc.textContent = "Enter the Admin Passcode to unlock spinning, uploading images, editing prizes, and resetting the wheel.";
-        confirmPinBtn.textContent = "UNLOCK";
-      }
-
-      pinModal.classList.add("open");
-      setTimeout(() => pinInput.focus(), 50);
-    }
-
-    function closePinModal() {
-      pinModal.classList.remove("open");
-    }
-
-    async function handleConfirmPin() {
-      const val = (pinInput.value || "").trim();
-      if (!val) return;
-
-      if (pinModalMode === "change") {
-        adminPasscode = val;
-        isAdminUnlocked = true;
-        try { sessionStorage.setItem(HOST_PIN_STORAGE_KEY, val); } catch (e) {}
-        updateHostButtonUI();
-        closePinModal();
-        await syncStateToCloud();
-        showToast("New Admin Passcode saved & synced!");
-        return;
-      }
-
-      if (val === adminPasscode) {
-        isAdminUnlocked = true;
-        try { sessionStorage.setItem(HOST_PIN_STORAGE_KEY, val); } catch (e) {}
-        updateHostButtonUI();
-        closePinModal();
-        showToast("Admin unlocked — you can now spin the wheel and edit prizes!");
-      } else {
-        showToast("Incorrect Admin Passcode.");
-        pinInput.value = "";
-        pinInput.focus();
-      }
-    }
-
-    function guardHostAction() {
-      if (isAdminUnlocked) return true;
-      showToast("Admin Passcode required to make changes.");
-      openPinModal("unlock");
-      return false;
-    }
-
-    function guardSpinAction() {
-      if (isAdminUnlocked || spinsRemaining > 0) return true;
-      if (activeTicket && totalTicketSpins > 0) {
-        showToast("All spins on your paid ticket have been used.");
-        return false;
-      }
-      showToast("A paid ticket with remaining spins or an Admin Passcode is required to spin.");
-      openPinModal("unlock");
-      return false;
-    }
-
-    /* =========================================================================
-       DRAMATIC TV BROADCAST CAMERA ZOOM CONTROLLER
-       ========================================================================= */
-    function computeBroadcastZoomScale(extraCrawlBoost) {
-      const vw = window.innerWidth || 1024;
-      const vh = window.innerHeight || 768;
-      const baseW = wheelStage.offsetWidth || 500;
-      const baseH = wheelStage.offsetHeight || 540;
-
-      const fitScale = Math.min((vw * 0.96) / baseW, (vh * 0.97) / baseH);
-      const targetScale = Math.max(1.26, fitScale) + (extraCrawlBoost || 0);
-      return Math.min(targetScale, 2.5);
-    }
-
-    function applyBroadcastCamera(phase) {
-      if (zoomPhase === phase) return;
-      zoomPhase = phase;
-
-      if (phase === "idle") {
-        document.body.classList.remove("is-broadcast-zoom");
-        cameraRig.style.transition = "transform 0.95s cubic-bezier(0.22, 1, 0.36, 1)";
-        cameraRig.style.transform = "translate3d(0px, 0px, 0px) scale(1)";
-        return;
-      }
-
-      document.body.classList.add("is-broadcast-zoom");
-
-      if (phase === "spin") {
-        tvLiveLabel.textContent = "LIVE • SHOWCASE SPIN";
-        const scaleSpin = computeBroadcastZoomScale(0.06);
-        const shiftX = -(window.innerWidth || 1024) * 0.035;
-        cameraRig.style.transition = "transform 1.1s cubic-bezier(0.22, 1, 0.36, 1)";
-        cameraRig.style.transform = `translate3d(${shiftX.toFixed(1)}px, 0px, 0px) scale(${scaleSpin.toFixed(3)})`;
-      } else if (phase === "crawl") {
-        tvLiveLabel.textContent = "LIVE • FINAL APPROACH";
-        const scaleCrawl = computeBroadcastZoomScale(0.22);
-        const shiftCrawlX = -(window.innerWidth || 1024) * 0.06;
-        cameraRig.style.transition = "transform 2.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)";
-        cameraRig.style.transform = `translate3d(${shiftCrawlX.toFixed(1)}px, 0px, 0px) scale(${scaleCrawl.toFixed(3)})`;
-      } else if (phase === "hold") {
-        tvLiveLabel.textContent = "★ WINNER LOCKED IN ★";
-      }
-    }
-
-    window.addEventListener("resize", () => {
-      resizeConfetti();
-      if (zoomPhase === "spin" || zoomPhase === "crawl" || zoomPhase === "hold") {
-        const boost = zoomPhase === "spin" ? 0.06 : 0.22;
-        const s = computeBroadcastZoomScale(boost);
-        const sx = -(window.innerWidth || 1024) * (zoomPhase === "spin" ? 0.035 : 0.06);
-        cameraRig.style.transform = `translate3d(${sx.toFixed(1)}px, 0px, 0px) scale(${s.toFixed(3)})`;
-      }
-    });
-
-    /* =========================================================================
-       TOAST, LOCAL FALLBACK & IMAGE COMPRESSION HELPERS
-       ========================================================================= */
-    let toastTimer = null;
-    function showToast(msg) {
-      toastBanner.textContent = msg;
-      toastBanner.classList.add("show");
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastBanner.classList.remove("show");
-      }, 3200);
-    }
-
-    function savePrizesToLocal() {
-      try {
-        const payload = prizes.map((p) => ({
-          id: p.id,
-          name: p.name,
-          dataUrl: p.dataUrl || ""
-        }));
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      } catch (e) {}
-    }
-
-    function hydrateCustomImage(prizeObj, fallbackIdx) {
-      if (!prizeObj.dataUrl) {
-        const defaults = buildDefaultPrizes();
-        prizeObj.source = defaults[fallbackIdx].source;
-        prizeObj.cachedThumb = "";
-        return;
-      }
-      try {
-        const img = new Image();
-        img.onload = () => {
-          prizeObj.source = img;
-          prizeObj.cachedThumb = prizeObj.dataUrl;
-          drawWheel();
-          updateLedReadout(getCenterPanelIndex(currentRotation));
-          if (editorModal.classList.contains("open")) {
-            renderSlotsEditor();
-          }
-        };
-        img.src = prizeObj.dataUrl;
-      } catch (e) {}
-    }
-
-    function loadPrizesFromLocal() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length === PANEL_COUNT) {
-          for (let i = 0; i < PANEL_COUNT; i++) {
-            if (parsed[i] && typeof parsed[i].name === "string") {
-              prizes[i].name = parsed[i].name;
-            }
-            if (parsed[i] && parsed[i].dataUrl) {
-              prizes[i].dataUrl = parsed[i].dataUrl;
-              hydrateCustomImage(prizes[i], i);
-            }
-          }
-        }
-      } catch (e) {}
-    }
-
-    function processUploadedImageFile(file) {
-      return new Promise((resolve) => {
-        try {
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            const img = new Image();
-            img.onload = () => {
-              const maxW = 220;
-              const maxH = 165;
-              let w = img.width || 220;
-              let h = img.height || 165;
-              const ratio = Math.min(maxW / w, maxH / h, 1);
-              w = Math.max(1, Math.round(w * ratio));
-              h = Math.max(1, Math.round(h * ratio));
-
-              const off = document.createElement("canvas");
-              off.width = w;
-              off.height = h;
-              const octx = off.getContext("2d");
-              octx.fillStyle = "#fffbeb";
-              octx.fillRect(0, 0, w, h);
-              octx.drawImage(img, 0, 0, w, h);
-
-              const dataUrl = off.toDataURL("image/jpeg", 0.68);
-              const cleanName = (file.name || "CUSTOM PRIZE")
-                .replace(/\.[^/.]+$/, "")
-                .replace(/[-_]+/g, " ")
-                .trim()
-                .toUpperCase()
-                .slice(0, 22) || "CUSTOM PRIZE";
-
-              resolve({
-                name: cleanName,
-                dataUrl,
-                source: off
-              });
-            };
-            img.onerror = () => resolve(null);
-            img.src = ev.target.result;
-          };
-          reader.onerror = () => resolve(null);
-          reader.readAsDataURL(file);
-        } catch (e) {
-          resolve(null);
-        }
-      });
-    }
-
-    function getPrizeThumbnailUrl(prize) {
-      if (prize.dataUrl) return prize.dataUrl;
-      if (prize.source && typeof prize.source.toDataURL === "function") {
-        try {
-          prize.cachedThumb = prize.cachedThumb || prize.source.toDataURL("image/png");
-          return prize.cachedThumb;
-        } catch (e) {}
-      }
-      return "";
-    }
-
-    /* =========================================================================
-       REAL-TIME FIREBASE FIRESTORE SYNC
-       ========================================================================= */
-    function isFirebaseConfigured() {
-      return (
-        FIREBASE_CONFIG &&
-        FIREBASE_CONFIG.apiKey &&
-        !FIREBASE_CONFIG.apiKey.includes("PASTE_YOUR") &&
-        FIREBASE_CONFIG.projectId &&
-        !FIREBASE_CONFIG.projectId.includes("PASTE_YOUR")
-      );
-    }
-
-    async function syncStateToCloud(spinPayload = null) {
-      savePrizesToLocal();
-      if (!cloudEnabled || !firestoreDocRef || !setDocFn) return;
-
-      try {
-        const serializedPrizes = prizes.map((p) => ({
-          id: p.id,
-          name: p.name,
-          dataUrl: p.dataUrl || ""
-        }));
-
-        const docData = {
-          prizes: serializedPrizes,
-          wonIndices: Array.from(wonIndices),
-          noRepeat: Boolean(noRepeatToggle.checked),
-          hostPin: adminPasscode,
-          currentRotation,
-          updatedAt: Date.now()
-        };
-
-        if (spinPayload) {
-          docData.activeSpin = spinPayload;
-        }
-
-        await setDocFn(firestoreDocRef, docData, { merge: true });
-      } catch (err) {
-        console.warn("Cloud sync write warning:", err);
-        showToast("Warning: Image payload too large for cloud sync. Try fewer/smaller images.");
-      }
-    }
-
-    async function initCloudSync() {
-      if (!isFirebaseConfigured()) {
-        syncBadge.textContent = "LOCAL MODE";
-        editorSaveHint.textContent = "50 Drum Panels • Add Firebase config in index.html to sync live";
-        return;
-      }
-
-      syncBadge.textContent = "CONNECTING...";
-      try {
-        const [{ initializeApp }, { getFirestore, doc, setDoc, onSnapshot }] = await Promise.all([
-          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
-          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
-        ]);
-
         const app = initializeApp(FIREBASE_CONFIG);
-        const db = getFirestore(app);
-        firestoreDocRef = doc(db, ...FIRESTORE_DOC_PATH);
-        setDocFn = setDoc;
+        db = getFirestore(app);
+        gameDocRef = doc(db, ...GAME_DOC_PATH);
 
         onSnapshot(
-          firestoreDocRef,
+          gameDocRef,
           (snap) => {
-            cloudEnabled = true;
-            syncBadge.textContent = "☁ LIVE SYNC";
-            syncBadge.classList.remove("error");
-            syncBadge.classList.add("live");
-            editorSaveHint.textContent = "50 Drum Panels • Synced live with all viewers";
+            syncPill.textContent = "☁ LIVE SYNC";
+            syncPill.classList.add("live");
 
             if (!snap.exists()) {
-              if (isAdminUnlocked) {
-                syncStateToCloud();
-              }
+              if (isAdminUnlocked) pushStateToFirestore();
               return;
             }
 
-            const data = snap.data() || {};
-
-            if (typeof data.hostPin === "string" && data.hostPin.trim()) {
-              adminPasscode = data.hostPin.trim();
-            } else {
-              adminPasscode = DEFAULT_ADMIN_PASSCODE;
-            }
-
-            try {
-              const savedSessionPasscode = sessionStorage.getItem(HOST_PIN_STORAGE_KEY);
-              isAdminUnlocked = Boolean(savedSessionPasscode && savedSessionPasscode === adminPasscode);
-            } catch (e) {
-              isAdminUnlocked = false;
-            }
-            updateHostButtonUI();
-
-            if (typeof data.noRepeat === "boolean") {
-              noRepeatToggle.checked = data.noRepeat;
-            }
-            if (Array.isArray(data.wonIndices)) {
-              wonIndices = new Set(data.wonIndices);
-            }
-
+            const data = snap.data();
             if (Array.isArray(data.prizes) && data.prizes.length === PANEL_COUNT) {
-              for (let i = 0; i < PANEL_COUNT; i++) {
-                const remote = data.prizes[i];
-                if (!remote) continue;
-                prizes[i].id = remote.id || prizes[i].id;
-                prizes[i].name = remote.name || prizes[i].name;
-                if ((remote.dataUrl || "") !== (prizes[i].dataUrl || "")) {
-                  prizes[i].dataUrl = remote.dataUrl || "";
-                  hydrateCustomImage(prizes[i], i);
-                }
-              }
-              savePrizesToLocal();
+              prizes = data.prizes;
+            }
+            if (Array.isArray(data.drawnIndices)) {
+              drawnIndices = data.drawnIndices;
+            }
+            if (typeof data.noRepeatMode === "boolean") {
+              noRepeatMode = data.noRepeatMode;
+            }
+            if (typeof data.adminPin === "string" && data.adminPin.trim()) {
+              storedAdminPin = data.adminPin.trim();
+            }
+            if (Array.isArray(data.recentWinners)) {
+              recentWinners = data.recentWinners;
+              renderTicker();
             }
 
-            const spin = data.activeSpin;
-            if (spin && spin.spinId && spin.spinId !== lastHandledSpinId) {
-              lastHandledSpinId = spin.spinId;
-              const ageMs = Date.now() - (spin.startedAt || 0);
-              if (!isSpinning && ageMs < 15000) {
-                runSpinAnimationFromParams(spin.startRot, spin.targetRot, spin.duration);
-              }
-            } else if (!isSpinning && typeof data.currentRotation === "number") {
-              currentRotation = data.currentRotation;
+            updateControlUI();
+            if (document.getElementById("editorModal").classList.contains("open")) {
+              renderEditorList();
             }
 
-            updateRoundBadge();
-            updateLedReadout(getCenterPanelIndex(currentRotation));
-            drawWheel();
-            if (editorModal.classList.contains("open")) {
-              renderSlotsEditor();
+            // If Admin broadcast a live spin (Christmas Party mode), animate it on all viewer screens
+            if (
+              data.liveSpin &&
+              data.liveSpin.id &&
+              data.liveSpin.id !== lastHandledBroadcastId
+            ) {
+              lastHandledBroadcastId = data.liveSpin.id;
+              const ageMs = Date.now() - (data.liveSpin.startedAt || 0);
+              if (ageMs < 15000 && !spinAnim.active) {
+                startWheelAnimation(
+                  data.liveSpin.targetIndex,
+                  data.liveSpin.winnerLabel || "Live Party Spin",
+                  false
+                );
+              }
             }
           },
           (err) => {
-            console.warn("Firestore listener error:", err);
-            syncBadge.textContent = "SYNC ERROR";
-            syncBadge.classList.remove("live");
-            syncBadge.classList.add("error");
+            console.warn("Firestore sync error:", err);
+            syncPill.textContent = "⚠ OFFLINE MODE";
+            syncPill.classList.remove("live");
           }
         );
+      } catch (e) {
+        console.warn("Firebase init error:", e);
+        syncPill.textContent = "⚠ LOCAL MODE";
+      }
+    } else {
+      syncPill.textContent = "⚙ ADD FIREBASE KEYS";
+    }
+
+    async function pushStateToFirestore(extraFields = {}) {
+      if (!gameDocRef) return;
+      try {
+        await setDoc(
+          gameDocRef,
+          {
+            prizes,
+            drawnIndices,
+            noRepeatMode,
+            adminPin: storedAdminPin,
+            recentWinners: recentWinners.slice(0, 12),
+            updatedAt: Date.now(),
+            ...extraFields
+          },
+          { merge: true }
+        );
       } catch (err) {
-        console.warn("Firebase SDK load failed:", err);
-        syncBadge.textContent = "LOCAL MODE";
+        console.error("Failed saving to Firestore:", err);
       }
     }
 
-    /* =========================================================================
-       PROCEDURAL WEB AUDIO API SOUND EFFECTS
-       ========================================================================= */
+    // =========================================================================
+    // 5. TICKET VERIFICATION (ONLINE SELF-SERVICE PLAYERS)
+    // =========================================================================
+    async function verifyPlayerTicket() {
+      if (!ticketId) {
+        updateControlUI();
+        return;
+      }
+      try {
+        const res = await fetch(
+          `${WORKER_BASE_URL}/verify-ticket?ticket=${encodeURIComponent(ticketId)}`
+        );
+        const data = await res.json();
+        if (data.valid && Number(data.spinsRemaining) > 0) {
+          ticketState = {
+            valid: true,
+            spinsRemaining: Number(data.spinsRemaining),
+            totalSpins: Number(data.totalSpins || data.spinsRemaining),
+            playerName: data.playerName || "Player"
+          };
+        } else {
+          ticketState = {
+            valid: false,
+            spinsRemaining: 0,
+            totalSpins: Number(data.totalSpins || 0),
+            playerName: data.playerName || ""
+          };
+        }
+      } catch (e) {
+        console.warn("Ticket verify failed:", e);
+      }
+      updateControlUI();
+    }
+
+    // =========================================================================
+    // 6. UI & ROLE MANAGEMENT (ADMIN VS TICKET HOLDER VS VIEWER)
+    // =========================================================================
+    const rolePill = document.getElementById("rolePill");
+    const roundCounter = document.getElementById("roundCounter");
+    const spinBtn = document.getElementById("spinBtn");
+    const buyTicketsLink = document.getElementById("buyTicketsLink");
+    const hintText = document.getElementById("hintText");
+    const adminBar = document.getElementById("adminBar");
+    const noRepeatBtn = document.getElementById("noRepeatBtn");
+
+    document.getElementById("buyTicketsLink").href = `${WORKER_BASE_URL}/pay`;
+
+    if (isAdminUrl) {
+      adminBar.classList.add("visible");
+    }
+
+    document.getElementById("adminUnlockBtn").addEventListener("click", async () => {
+      const entered = document.getElementById("adminPinInput").value.trim();
+      if (!entered) return;
+
+      if (gameDocRef) {
+        try {
+          const snap = await getDoc(gameDocRef);
+          if (!snap.exists() || !snap.data().adminPin) {
+            storedAdminPin = entered;
+            isAdminUnlocked = true;
+            await pushStateToFirestore();
+          } else if (entered === String(snap.data().adminPin).trim()) {
+            storedAdminPin = entered;
+            isAdminUnlocked = true;
+          } else {
+            alert("Incorrect Admin PIN.");
+            return;
+          }
+        } catch (e) {
+          if (entered === storedAdminPin) isAdminUnlocked = true;
+        }
+      } else {
+        storedAdminPin = entered;
+        isAdminUnlocked = true;
+      }
+
+      if (isAdminUnlocked) {
+        adminBar.classList.remove("visible");
+        updateControlUI();
+      }
+    });
+
+    function updateControlUI() {
+      roundCounter.textContent = `${drawnIndices.length} / ${PANEL_COUNT} WON`;
+      noRepeatBtn.textContent = `🎯 NO-REPEAT: ${noRepeatMode ? "ON" : "OFF"}`;
+      noRepeatBtn.classList.toggle("active-toggle", noRepeatMode);
+
+      document.querySelectorAll(".admin-only").forEach((el) => {
+        el.style.display = isAdminUnlocked ? "" : "none";
+      });
+
+      const anyModalOpen =
+        document.getElementById("winnerModal").classList.contains("open") ||
+        document.getElementById("editorModal").classList.contains("open");
+
+      if (isAdminUnlocked) {
+        rolePill.textContent = "👑 ADMIN HOST";
+        rolePill.className = "status-pill admin";
+        spinBtn.classList.remove("hidden");
+        spinBtn.textContent = "★ SPIN THE WHEEL (HOST) ★";
+        spinBtn.disabled = spinAnim.active || anyModalOpen;
+        buyTicketsLink.classList.add("hidden");
+        hintText.textContent =
+          "Christmas Party Host Mode: Pressing Spin broadcasts live to all screens in the room.";
+      } else if (ticketState.valid && ticketState.spinsRemaining > 0) {
+        rolePill.textContent = `🎟️ ${ticketState.playerName} (${ticketState.spinsRemaining} LEFT)`;
+        rolePill.className = "status-pill ticket";
+        spinBtn.classList.remove("hidden");
+        spinBtn.textContent = `★ SPIN NOW (${ticketState.spinsRemaining} ${
+          ticketState.spinsRemaining === 1 ? "GO" : "GOES"
+        } LEFT) ★`;
+        spinBtn.disabled = spinAnim.active || anyModalOpen;
+        buyTicketsLink.classList.add("hidden");
+        hintText.textContent =
+          "Your ticket is verified! Press Spin — your prize slot is locked in instantly.";
+      } else {
+        rolePill.textContent = "📺 LIVE VIEWER";
+        rolePill.className = "status-pill";
+        spinBtn.classList.add("hidden");
+        buyTicketsLink.classList.remove("hidden");
+        hintText.textContent = ticketId
+          ? "All spins on this ticket have been used! Buy more spins or watch live."
+          : "Buy spins to play now, or watch live when the host spins!";
+      }
+    }
+
+    function renderTicker() {
+      const ticker = document.getElementById("tickerBar");
+      if (!recentWinners.length) {
+        ticker.innerHTML = `<span>🏆 ${PANEL_COUNT - drawnIndices.length} of ${PANEL_COUNT} prizes remaining on the wheel!</span>`;
+        return;
+      }
+      const latest = recentWinners[0];
+      ticker.innerHTML = `<span>🎉 Latest Win: <strong>${escapeHtml(
+        latest.playerName
+      )}</strong> won <strong>${escapeHtml(latest.prizeName)}</strong> (Slot #${
+        latest.slotNumber
+      }) • ${PANEL_COUNT - drawnIndices.length} prizes left!</span>`;
+    }
+
+    function escapeHtml(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // 7. ATOMIC PRIZE CLAIM + SPIN TRIGGER (ZERO COLLISION FOR MULTIPLE PLAYERS)
+    // =========================================================================
+    spinBtn.addEventListener("click", async () => {
+      if (spinAnim.active) return;
+      if (!isAdminUnlocked && (!ticketState.valid || ticketState.spinsRemaining <= 0)) return;
+
+      ensureAudio();
+      spinBtn.disabled = true;
+
+      const isTicketSpin = !isAdminUnlocked && ticketState.valid;
+      const spinnerName = isTicketSpin ? ticketState.playerName : "Party Contestant";
+      const broadcastId = "SPIN_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+
+      let chosenIndex = 0;
+
+      // Atomically reserve a prize slot in Firestore so simultaneous players NEVER clash
+      if (db && gameDocRef) {
+        try {
+          chosenIndex = await runTransaction(db, async (tx) => {
+            const snap = await tx.get(gameDocRef);
+            const data = snap.exists() ? snap.data() : {};
+            let currentDrawn = Array.isArray(data.drawnIndices) ? [...data.drawnIndices] : [];
+            const useNoRepeat =
+              typeof data.noRepeatMode === "boolean" ? data.noRepeatMode : noRepeatMode;
+
+            let pool = [];
+            for (let i = 0; i < PANEL_COUNT; i++) {
+              if (!useNoRepeat || !currentDrawn.includes(i)) pool.push(i);
+            }
+            if (pool.length === 0) {
+              currentDrawn = [];
+              for (let i = 0; i < PANEL_COUNT; i++) pool.push(i);
+            }
+
+            const picked = pool[Math.floor(Math.random() * pool.length)];
+            if (useNoRepeat && !currentDrawn.includes(picked)) {
+              currentDrawn.push(picked);
+            }
+
+            const updatePayload = {
+              drawnIndices: currentDrawn,
+              updatedAt: Date.now()
+            };
+
+            // Only broadcast screen-takeover spin when Admin is hosting the party!
+            // Online ticket buyers spin privately on their own device without hijacking others.
+            if (isAdminUnlocked) {
+              updatePayload.liveSpin = {
+                id: broadcastId,
+                targetIndex: picked,
+                winnerLabel: spinnerName,
+                startedAt: Date.now()
+              };
+            }
+
+            tx.set(gameDocRef, updatePayload, { merge: true });
+            return picked;
+          });
+
+          if (isAdminUnlocked) {
+            lastHandledBroadcastId = broadcastId;
+          }
+        } catch (err) {
+          console.error("Transaction failed, falling back locally:", err);
+          chosenIndex = pickLocalFallbackIndex();
+        }
+      } else {
+        chosenIndex = pickLocalFallbackIndex();
+      }
+
+      startWheelAnimation(chosenIndex, spinnerName, isTicketSpin);
+    });
+
+    function pickLocalFallbackIndex() {
+      let pool = [];
+      for (let i = 0; i < PANEL_COUNT; i++) {
+        if (!noRepeatMode || !drawnIndices.includes(i)) pool.push(i);
+      }
+      if (pool.length === 0) {
+        drawnIndices = [];
+        for (let i = 0; i < PANEL_COUNT; i++) pool.push(i);
+      }
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      if (noRepeatMode && !drawnIndices.includes(picked)) {
+        drawnIndices.push(picked);
+      }
+      return picked;
+    }
+
+    // =========================================================================
+    // 8. HEAVY 1980s FLYWHEEL PHYSICS + FULL-SCREEN BROADCAST CAMERA ZOOM
+    // =========================================================================
+    const wheelStage = document.getElementById("wheelStage");
+    const liveBugText = document.getElementById("liveBugText");
+
+    let wheelAngle = 0; // radians; panel i center is at angle i * STEP_ANGLE
+    let flapperAngle = 0;
+    let flapperVel = 0;
+    let lastPegIndex = 0;
+    let winningHighlightIndex = -1;
+
+    const spinAnim = {
+      active: false,
+      startTime: 0,
+      duration: 12200,
+      startAngle: 0,
+      targetAngle: 0,
+      targetIndex: 0,
+      spinnerName: "",
+      isTicketSpin: false
+    };
+
+    function normalizeAngle(a) {
+      return ((a % TWO_PI) + TWO_PI) % TWO_PI;
+    }
+
+    function startWheelAnimation(targetIndex, spinnerName, isTicketSpin) {
+      winningHighlightIndex = -1;
+      const desiredMod = normalizeAngle(-targetIndex * STEP_ANGLE);
+      const currentMod = normalizeAngle(wheelAngle);
+      let delta = desiredMod - currentMod;
+      if (delta <= 0) delta += TWO_PI;
+
+      const extraRevs = 3 + Math.floor(Math.random() * 2); // 3 to 4 full heavy revolutions
+      spinAnim.active = true;
+      spinAnim.startTime = performance.now();
+      spinAnim.duration = 11800 + Math.random() * 1400;
+      spinAnim.startAngle = wheelAngle;
+      spinAnim.targetAngle = wheelAngle + extraRevs * TWO_PI + delta;
+      spinAnim.targetIndex = targetIndex;
+      spinAnim.spinnerName = spinnerName;
+      spinAnim.isTicketSpin = isTicketSpin;
+
+      lastPegIndex = Math.floor((wheelAngle + STEP_ANGLE * 0.5) / STEP_ANGLE);
+      document.body.classList.add("is-zoomed");
+      liveBugText.textContent = "LIVE • SHOWCASE SPIN";
+      updateControlUI();
+    }
+
+    function applyBroadcastCamera(progress) {
+      if (!spinAnim.active) {
+        wheelStage.style.transform = "scale(1) translate(0px, 0px)";
+        return;
+      }
+      // Smooth push-in to full screen, plus extra close-up push during final 25% crawl
+      const baseZoom = 1.32;
+      const finalPush = progress > 0.72 ? ((progress - 0.72) / 0.28) * 0.12 : 0;
+      const scale = baseZoom + finalPush;
+      if (progress > 0.75) {
+        liveBugText.textContent = "LIVE • FINAL APPROACH";
+      }
+      wheelStage.style.transform = `scale(${scale.toFixed(3)}) translate(-10px, 0px)`;
+    }
+
+    async function onSpinFinished() {
+      const idx = spinAnim.targetIndex;
+      const wonPrize = prizes[idx] || { title: `Prize #${idx + 1}`, image: "" };
+      winningHighlightIndex = idx;
+      playWinFanfare();
+      launchConfetti();
+
+      // Update shared recentWinners feed
+      const winEntry = {
+        playerName: spinAnim.spinnerName || "Player",
+        prizeName: wonPrize.title,
+        slotNumber: idx + 1,
+        spunAt: Date.now()
+      };
+      recentWinners = [winEntry, ...recentWinners].slice(0, 12);
+      renderTicker();
+
+      if (isAdminUnlocked) {
+        pushStateToFirestore();
+      } else if (db && gameDocRef) {
+        // Append winner to public feed via transaction
+        runTransaction(db, async (tx) => {
+          const snap = await tx.get(gameDocRef);
+          const existing = snap.exists() && Array.isArray(snap.data().recentWinners)
+            ? snap.data().recentWinners
+            : [];
+          tx.set(
+            gameDocRef,
+            { recentWinners: [winEntry, ...existing].slice(0, 12) },
+            { merge: true }
+          );
+        }).catch(() => {});
+      }
+
+      // If this was an online paid ticket spin, deduct 1 spin & log email+prize to Worker /admin
+      if (spinAnim.isTicketSpin && ticketId) {
+        try {
+          const res = await fetch(`${WORKER_BASE_URL}/winner-email`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              ticket: ticketId,
+              prizeName: wonPrize.title,
+              slotNumber: idx + 1
+            })
+          });
+          const resData = await res.json();
+          if (resData.ok) {
+            ticketState.spinsRemaining = Number(resData.spinsRemaining ?? 0);
+            ticketState.valid = ticketState.spinsRemaining > 0;
+          }
+        } catch (err) {
+          console.error("Failed recording ticket win:", err);
+        }
+      }
+
+      // Hold zoom briefly on winning plaque, then zoom back out and show Winner Modal
+      setTimeout(() => {
+        spinAnim.active = false;
+        document.body.classList.remove("is-zoomed");
+        applyBroadcastCamera(0);
+
+        document.getElementById("winnerModalHeading").textContent =
+          spinAnim.isTicketSpin ? "🎉 YOU WON! 🎉" : "🎉 PRIZE WON! 🎉";
+        document.getElementById("winnerModalImg").src = wonPrize.image;
+        document.getElementById("winnerModalTitle").textContent = wonPrize.title;
+        document.getElementById("winnerModalSub").textContent = spinAnim.isTicketSpin
+          ? `Slot #${idx + 1} • ${ticketState.spinsRemaining} ${
+              ticketState.spinsRemaining === 1 ? "spin" : "spins"
+            } remaining`
+          : `Slot #${idx + 1} • ${PANEL_COUNT - drawnIndices.length} prizes left on wheel`;
+
+        document.getElementById("winnerModal").classList.add("open");
+        updateControlUI();
+      }, 750);
+    }
+
+    document.getElementById("closeWinnerBtn").addEventListener("click", () => {
+      document.getElementById("winnerModal").classList.remove("open");
+      updateControlUI();
+    });
+
+    // =========================================================================
+    // 9. WEB AUDIO API RETRO SYNTHESIZER (PEG CLICKS & 80s FANFARE)
+    // =========================================================================
+    let soundEnabled = true;
     let audioCtx = null;
 
+    document.getElementById("soundBtn").addEventListener("click", (e) => {
+      soundEnabled = !soundEnabled;
+      e.currentTarget.textContent = soundEnabled ? "🔊 SOUND ON" : "🔇 SOUND OFF";
+      e.currentTarget.classList.toggle("active-toggle", soundEnabled);
+    });
+
     function ensureAudio() {
+      if (!soundEnabled) return;
       try {
         if (!audioCtx) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (Ctx) audioCtx = new Ctx();
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
         }
-        if (audioCtx && audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
-        }
-      } catch (e) {}
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      } catch (_) {}
     }
 
-    function playHeavyClackerThud(speedRatio) {
-      if (isMuted) return;
+    function playPegClick(speedRatio = 1) {
+      if (!soundEnabled || !audioCtx) return;
       try {
-        ensureAudio();
-        if (!audioCtx) return;
         const now = audioCtx.currentTime;
-        const s = Math.max(0.06, Math.min(1.0, speedRatio || 0.25));
-
-        const thudOsc = audioCtx.createOscillator();
-        const thudGain = audioCtx.createGain();
-        thudOsc.type = "triangle";
-        thudOsc.frequency.setValueAtTime(135 + s * 115, now);
-        thudOsc.frequency.exponentialRampToValueAtTime(44, now + 0.065);
-
-        const vol = 0.20 + (1 - s) * 0.12;
-        thudGain.gain.setValueAtTime(vol, now);
-        thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
-
-        thudOsc.connect(thudGain);
-        thudGain.connect(audioCtx.destination);
-        thudOsc.start(now);
-        thudOsc.stop(now + 0.08);
-
-        const snapOsc = audioCtx.createOscillator();
-        const snapGain = audioCtx.createGain();
-        snapOsc.type = "square";
-        snapOsc.frequency.setValueAtTime(340 + s * 180, now);
-        snapOsc.frequency.exponentialRampToValueAtTime(96, now + 0.022);
-
-        snapGain.gain.setValueAtTime(0.075, now);
-        snapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.026);
-
-        snapOsc.connect(snapGain);
-        snapGain.connect(audioCtx.destination);
-        snapOsc.start(now);
-        snapOsc.stop(now + 0.03);
-      } catch (e) {}
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(175 + Math.min(260, speedRatio * 140), now);
+        osc.frequency.exponentialRampToValueAtTime(52, now + 0.055);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.065);
+      } catch (_) {}
     }
 
-    function playVictoryFanfare() {
-      if (isMuted) return;
+    function playWinFanfare() {
+      if (!soundEnabled || !audioCtx) return;
       try {
-        ensureAudio();
-        if (!audioCtx) return;
-        const now = audioCtx.currentTime;
-        const notes = [392.0, 493.88, 587.33, 783.99, 987.77];
-        for (let i = 0; i < notes.length; i++) {
-          const t0 = now + i * 0.11;
-          const dur = i === notes.length - 1 ? 0.78 : 0.2;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const now = audioCtx.currentTime + idx * 0.11;
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(notes[i], t0);
-
-          const lp = audioCtx.createBiquadFilter();
-          lp.type = "lowpass";
-          lp.frequency.setValueAtTime(2100, t0);
-
-          gain.gain.setValueAtTime(0.001, t0);
-          gain.gain.linearRampToValueAtTime(0.16, t0 + 0.025);
-          gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-
-          osc.connect(lp);
-          lp.connect(gain);
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + (idx === 3 ? 0.65 : 0.22));
+          osc.connect(gain);
           gain.connect(audioCtx.destination);
-          osc.start(t0);
-          osc.stop(t0 + dur + 0.04);
-        }
-      } catch (e) {}
+          osc.start(now);
+          osc.stop(now + (idx === 3 ? 0.7 : 0.25));
+        });
+      } catch (_) {}
     }
 
-    /* =========================================================================
-       STRAIGHT-ON 3D VERTICAL CYLINDRICAL 50-PANEL DRUM WITH FOCAL MAGNIFICATION
-       ========================================================================= */
-    function getArcAngle() {
-      return TAU / PANEL_COUNT;
+    // =========================================================================
+    // 10. ADMIN PRIZE UPLOAD, COMPRESSION & EDITOR
+    // =========================================================================
+    function compressImageFile(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement("canvas");
+            c.width = 280;
+            c.height = 200;
+            const ctx = c.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, c.width, c.height);
+            const scale = Math.min(c.width / img.width, c.height / img.height);
+            const w = img.width * scale;
+            const h = img.height * scale;
+            ctx.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
+            resolve(c.toDataURL("image/jpeg", 0.78));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
     }
 
-    function getCenterPanelIndex(rotation) {
-      const arc = getArcAngle();
-      const norm = ((rotation % TAU) + TAU) % TAU;
-      const rel = (TAU - norm + arc / 2) % TAU;
-      return Math.floor(rel / arc) % PANEL_COUNT;
+    document.getElementById("bulkUploadInput").addEventListener("change", async (e) => {
+      if (!isAdminUnlocked) return;
+      const files = Array.from(e.target.files || []).slice(0, PANEL_COUNT);
+      if (!files.length) return;
+      for (let i = 0; i < files.length; i++) {
+        const compressed = await compressImageFile(files[i]);
+        const cleanTitle = files[i].name.replace(/\.[^/.]+$/, "").replace(/[-_]+/g, " ");
+        prizes[i] = {
+          title: cleanTitle.slice(0, 32) || prizes[i].title,
+          image: compressed
+        };
+      }
+      e.target.value = "";
+      await pushStateToFirestore();
+    });
+
+    noRepeatBtn.addEventListener("click", async () => {
+      if (!isAdminUnlocked) return;
+      noRepeatMode = !noRepeatMode;
+      updateControlUI();
+      await pushStateToFirestore();
+    });
+
+    document.getElementById("resetRoundBtn").addEventListener("click", async () => {
+      if (!isAdminUnlocked) return;
+      if (!confirm("Reset all 20 prizes back to un-won for a fresh round?")) return;
+      drawnIndices = [];
+      winningHighlightIndex = -1;
+      updateControlUI();
+      await pushStateToFirestore();
+    });
+
+    document.getElementById("editPrizesBtn").addEventListener("click", () => {
+      if (!isAdminUnlocked) return;
+      renderEditorList();
+      document.getElementById("editorModal").classList.add("open");
+      updateControlUI();
+    });
+
+    document.getElementById("closeEditorBtn").addEventListener("click", async () => {
+      document.getElementById("editorModal").classList.remove("open");
+      updateControlUI();
+      await pushStateToFirestore();
+    });
+
+    document.getElementById("restoreDefaultsBtn").addEventListener("click", async () => {
+      if (!confirm("Restore all 20 built-in starter prize illustrations?")) return;
+      prizes = createDefaultPrizes();
+      renderEditorList();
+      await pushStateToFirestore();
+    });
+
+    function renderEditorList() {
+      const list = document.getElementById("editorList");
+      list.innerHTML = "";
+      prizes.forEach((p, idx) => {
+        const row = document.createElement("div");
+        row.className = "editor-row";
+        row.innerHTML = `
+          <img class="editor-thumb" src="${p.image}" alt="Slot ${idx + 1}" />
+          <div class="editor-fields">
+            <input type="text" maxlength="34" value="${escapeHtml(p.title)}" data-idx="${idx}" />
+            <div class="editor-actions">
+              <span>Slot #${idx + 1}</span>
+              <label class="file-label">
+                Change Image
+                <input type="file" accept="image/*" data-file-idx="${idx}" />
+              </label>
+            </div>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+
+      list.querySelectorAll('input[type="text"]').forEach((inp) => {
+        inp.addEventListener("change", (ev) => {
+          const i = Number(ev.target.getAttribute("data-idx"));
+          prizes[i].title = ev.target.value.trim() || `Prize #${i + 1}`;
+        });
+      });
+
+      list.querySelectorAll('input[type="file"]').forEach((inp) => {
+        inp.addEventListener("change", async (ev) => {
+          const i = Number(ev.target.getAttribute("data-file-idx"));
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          prizes[i].image = await compressImageFile(file);
+          renderEditorList();
+        });
+      });
     }
 
-    function getPegStepCount(rotation) {
-      const arc = getArcAngle();
-      return Math.floor((rotation + arc / 2) / arc);
-    }
+    // =========================================================================
+    // 11. 3D CYLINDRICAL BIG WHEEL DRUM RENDERING & LOOP
+    // =========================================================================
+    const canvas = document.getElementById("wheelCanvas");
+    const ctx = canvas.getContext("2d");
 
-    function projectDrumY(theta, centerY, drumRadiusY) {
-      const clamped = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, theta));
-      const baseSin = Math.sin(clamped);
-      const lensBoost = 0.56 * Math.tanh(clamped * 3.1);
-      const normY = (baseSin + lensBoost) / (1 + 0.56 * Math.tanh((Math.PI / 2) * 3.1));
-      return centerY + normY * drumRadiusY;
-    }
+    function drawStudioWheel(now) {
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
 
-    function drawWheel() {
-      const W = CANVAS_W;
-      const H = CANVAS_H;
-      const centerY = H / 2;
-      const drumCenterX = 335;
-      const drumHalfW = 196;
-      const drumRadiusY = 362;
-      const arc = getArcAngle();
+      const drumX = 92;
+      const drumW = 446;
+      const centerY = H * 0.5;
+      const radiusY = 348;
 
-      wheelCtx.clearRect(0, 0, W, H);
-      visibleHitboxes = [];
+      // Outer Studio Housing & Gold Frame
+      const frameGrad = ctx.createLinearGradient(drumX - 34, 0, drumX + drumW + 44, 0);
+      frameGrad.addColorStop(0, "#1e1b4b");
+      frameGrad.addColorStop(0.5, "#0f172a");
+      frameGrad.addColorStop(1, "#020617");
+      ctx.fillStyle = frameGrad;
+      ctx.beginPath();
+      ctx.roundRect(drumX - 36, centerY - radiusY - 26, drumW + 84, radiusY * 2 + 52, 26);
+      ctx.fill();
 
-      const housingLeft = 46;
-      const housingRight = 626;
-      const housingTop = 18;
-      const housingBottom = H - 18;
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 6;
+      ctx.stroke();
 
-      wheelCtx.save();
-      wheelCtx.fillStyle = "#060a17";
-      wheelCtx.strokeStyle = "#facc15";
-      wheelCtx.lineWidth = 6;
-      wheelCtx.beginPath();
-      wheelCtx.roundRect(housingLeft, housingTop, housingRight - housingLeft, housingBottom - housingTop, 26);
-      wheelCtx.fill();
-      wheelCtx.stroke();
+      // Inner right-side 3D drum depth rim
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.ellipse(drumX + drumW + 14, centerY, 26, radiusY - 6, 0, -Math.PI / 2, Math.PI / 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ca8a04";
+      ctx.lineWidth = 3;
+      ctx.stroke();
 
-      const wellLeft = drumCenterX - drumHalfW - 24;
-      const wellRight = drumCenterX + drumHalfW + 46;
-      wheelCtx.fillStyle = "#02050d";
-      wheelCtx.fillRect(wellLeft, housingTop + 14, wellRight - wellLeft, housingBottom - housingTop - 28);
-
-      const railGrad = wheelCtx.createLinearGradient(0, housingTop, 0, housingBottom);
-      railGrad.addColorStop(0, "#78350f");
-      railGrad.addColorStop(0.25, "#facc15");
-      railGrad.addColorStop(0.5, "#fef9c3");
-      railGrad.addColorStop(0.75, "#facc15");
-      railGrad.addColorStop(1, "#78350f");
-
-      wheelCtx.fillStyle = railGrad;
-      wheelCtx.fillRect(wellLeft - 8, housingTop + 10, 8, housingBottom - housingTop - 20);
-      wheelCtx.fillRect(wellRight, housingTop + 10, 8, housingBottom - housingTop - 20);
-      wheelCtx.restore();
-
-      const bulbsPerCol = 16;
-      const colX = [
-        housingLeft + 26,
-        housingLeft + 52,
-        housingRight - 52,
-        housingRight - 26
-      ];
-      const chaseDiv = isSpinning ? Math.max(4, Math.round(12 - Math.abs(angularVelocity) * 45)) : 16;
-      const chaseStep = Math.floor(marqueeTick / chaseDiv);
-      const bulbPalette = ["#fef08a", "#ef4444", "#facc15", "#ffffff"];
-
-      for (let c = 0; c < colX.length; c++) {
-        for (let r = 0; r < bulbsPerCol; r++) {
-          const frac = (r + 0.5) / bulbsPerCol;
-          const by = housingTop + 26 + frac * (housingBottom - housingTop - 52);
-          let lit = false;
-
-          if (!isSpinning && winningIndex !== -1) {
-            lit = (Math.floor(marqueeTick / 4) + r + c) % 2 === 0;
-          } else if (isSpinning) {
-            lit = ((r + chaseStep + (c % 2)) % 3 !== 0) || bulbFlashBoost > 0.45;
-          } else {
-            lit = (r + chaseStep + c) % 2 === 0;
+      // Flanking Vertical Marquee Light Columns
+      const bulbCount = 18;
+      const chasePhase = Math.floor(now / (spinAnim.active ? 75 : 280));
+      for (let b = 0; b < bulbCount; b++) {
+        const by = centerY - radiusY + 18 + (b / (bulbCount - 1)) * (radiusY * 2 - 36);
+        const isLit = (b + chasePhase) % 2 === 0;
+        [drumX - 18, drumX + drumW + 26].forEach((bx) => {
+          ctx.beginPath();
+          ctx.arc(bx, by, 7, 0, TWO_PI);
+          ctx.fillStyle = isLit ? "#fef08a" : "#78350f";
+          ctx.fill();
+          if (isLit) {
+            ctx.shadowColor = "#facc15";
+            ctx.shadowBlur = 12;
+            ctx.fill();
+            ctx.shadowBlur = 0;
           }
-
-          wheelCtx.save();
-          wheelCtx.beginPath();
-          wheelCtx.arc(colX[c], by, 7.5, 0, TAU);
-          if (lit) {
-            const glow = isSpinning ? bulbPalette[(r + c) % bulbPalette.length] : "#fef08a";
-            wheelCtx.fillStyle = "#ffffff";
-            wheelCtx.shadowColor = glow;
-            wheelCtx.shadowBlur = isSpinning ? 16 : 10;
-          } else {
-            wheelCtx.fillStyle = "#291d06";
-            wheelCtx.shadowBlur = 0;
-          }
-          wheelCtx.fill();
-          wheelCtx.shadowBlur = 0;
-          wheelCtx.lineWidth = 1.5;
-          wheelCtx.strokeStyle = "#b45309";
-          wheelCtx.stroke();
-          wheelCtx.restore();
-        }
+        });
       }
 
-      wheelCtx.save();
-      wheelCtx.beginPath();
-      wheelCtx.ellipse(
-        drumCenterX + drumHalfW + 8,
-        centerY,
-        32,
-        drumRadiusY * 0.96,
-        0,
-        -Math.PI / 2,
-        Math.PI / 2
-      );
-      const rimGrad = wheelCtx.createLinearGradient(0, centerY - drumRadiusY, 0, centerY + drumRadiusY);
-      rimGrad.addColorStop(0, "#0f172a");
-      rimGrad.addColorStop(0.5, "#334155");
-      rimGrad.addColorStop(1, "#090d1f");
-      wheelCtx.fillStyle = rimGrad;
-      wheelCtx.fill();
-      wheelCtx.lineWidth = 4;
-      wheelCtx.strokeStyle = "#b45309";
-      wheelCtx.stroke();
-      wheelCtx.restore();
+      // Clip to Drum Face
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(drumX, centerY - radiusY, drumW, radiusY * 2, 12);
+      ctx.clip();
 
-      const panels = [];
+      // Collect visible front-facing panels sorted back-to-front
+      const visiblePanels = [];
       for (let i = 0; i < PANEL_COUNT; i++) {
-        let theta = currentRotation + i * arc;
-        theta = Math.atan2(Math.sin(theta), Math.cos(theta));
-
-        const tTop = theta - arc / 2;
-        const tBot = theta + arc / 2;
-        if (Math.cos(tTop) <= 0 && Math.cos(tBot) <= 0) continue;
-
-        const yTop = projectDrumY(tTop, centerY, drumRadiusY);
-        const yBot = projectDrumY(tBot, centerY, drumRadiusY);
-        const pHeight = yBot - yTop;
-        if (pHeight < 1.2) continue;
-
-        const depth = Math.max(0, Math.cos(theta));
-        const focusFactor = Math.exp(-(theta * theta) / 0.24);
-        panels.push({ index: i, yTop, yBot, pHeight, depth, focusFactor });
+        const theta = normalizeAngle(i * STEP_ANGLE + wheelAngle + Math.PI) - Math.PI;
+        if (Math.abs(theta) <= Math.PI * 0.56) {
+          visiblePanels.push({ index: i, theta });
+        }
       }
+      visiblePanels.sort((a, b) => Math.cos(a.theta) - Math.cos(b.theta));
 
-      panels.sort((a, b) => a.depth - b.depth);
+      visiblePanels.forEach(({ index, theta }) => {
+        const t1 = theta - STEP_ANGLE * 0.5;
+        const t2 = theta + STEP_ANGLE * 0.5;
+        const y1 = centerY + Math.sin(t1) * radiusY;
+        const y2 = centerY + Math.sin(t2) * radiusY;
+        const panelH = y2 - y1;
+        if (panelH <= 1) return;
 
-      for (let k = 0; k < panels.length; k++) {
-        const p = panels[k];
-        const idx = p.index;
-        const prize = prizes[idx];
-        const isWinner = (!isSpinning && winningIndex === idx);
-        const isWonDimmed = (noRepeatToggle.checked && wonIndices.has(idx) && !isWinner);
-        const isRed = (idx % 2 === 1);
-        const isGrand = (idx === 0);
+        const facing = Math.max(0, Math.cos(theta));
+        const isWon = noRepeatMode && drawnIndices.includes(index);
+        const isWinnerFlash =
+          winningHighlightIndex === index && Math.floor(now / 160) % 2 === 0;
 
-        const halfW = drumHalfW * (0.91 + 0.06 * p.depth + 0.05 * p.focusFactor);
-        const xLeft = drumCenterX - halfW;
-        const xRight = drumCenterX + halfW;
-        const panelW = halfW * 2;
+        // Alternating Black & TV Crimson Panels
+        ctx.fillStyle = isWinnerFlash
+          ? "#facc15"
+          : index % 2 === 0
+          ? "#111827"
+          : "#b91c1c";
+        ctx.fillRect(drumX, y1, drumW, panelH + 0.8);
 
-        visibleHitboxes.push({
-          index: idx,
-          xLeft,
-          xRight,
-          yTop: p.yTop,
-          yBot: p.yBot
-        });
+        // Metallic Gold Divider Strips
+        ctx.fillStyle = "#facc15";
+        ctx.fillRect(drumX, y1, drumW, Math.max(2, 4 * facing));
 
-        wheelCtx.save();
+        // Inner Gold-Bordered Prize Plaque
+        const padX = 24;
+        const padY = Math.max(3, panelH * 0.1);
+        const plaqueW = drumW - padX * 2;
+        const plaqueH = Math.max(4, panelH - padY * 2);
 
-        const pGrad = wheelCtx.createLinearGradient(xLeft, p.yTop, xRight, p.yBot);
-        if (isWinner && Math.floor(marqueeTick / 4) % 2 === 0) {
-          pGrad.addColorStop(0, "#fef08a");
-          pGrad.addColorStop(0.5, "#ffffff");
-          pGrad.addColorStop(1, "#facc15");
-        } else if (isGrand) {
-          pGrad.addColorStop(0, "#78350f");
-          pGrad.addColorStop(0.5, "#d97706");
-          pGrad.addColorStop(1, "#78350f");
-        } else if (isRed) {
-          pGrad.addColorStop(0, "#7f1d1d");
-          pGrad.addColorStop(0.5, "#b91c1c");
-          pGrad.addColorStop(1, "#7f1d1d");
-        } else {
-          pGrad.addColorStop(0, "#090a0f");
-          pGrad.addColorStop(0.5, "#171923");
-          pGrad.addColorStop(1, "#090a0f");
+        ctx.fillStyle = isWon ? "#cbd5e1" : "#fffbeb";
+        ctx.beginPath();
+        ctx.roundRect(drumX + padX, y1 + padY, plaqueW, plaqueH, 8);
+        ctx.fill();
+        ctx.strokeStyle = "#eab308";
+        ctx.lineWidth = Math.max(1.5, 3 * facing);
+        ctx.stroke();
+
+        // Prize Thumbnail + Title inside Plaque
+        const prize = prizes[index] || { title: `Prize #${index + 1}`, image: "" };
+        const img = getCachedImage(prize.image);
+        const thumbW = Math.min(112, plaqueW * 0.34);
+        const thumbH = Math.max(2, plaqueH - 10);
+
+        if (img && img.complete && img.naturalWidth > 0 && thumbH > 6) {
+          ctx.drawImage(img, drumX + padX + 8, y1 + padY + 5, thumbW, thumbH);
         }
 
-        wheelCtx.fillStyle = pGrad;
-        wheelCtx.fillRect(xLeft, p.yTop, panelW, p.pHeight);
-
-        const padX = 14;
-        const padY = Math.max(2, p.pHeight * 0.075);
-        const inX = xLeft + padX;
-        const inY = p.yTop + padY;
-        const inW = panelW - padX * 2;
-        const inH = Math.max(1.5, p.pHeight - padY * 2);
-
-        if (inH > 5) {
-          wheelCtx.fillStyle = isWonDimmed ? "#1e293b" : "#fffbeb";
-          wheelCtx.beginPath();
-          wheelCtx.roundRect(inX, inY, inW, inH, Math.min(10, inH * 0.24));
-          wheelCtx.fill();
-
-          wheelCtx.save();
-          wheelCtx.beginPath();
-          wheelCtx.roundRect(inX + 2, inY + 2, Math.max(1, inW - 4), Math.max(1, inH - 4), Math.min(8, inH * 0.2));
-          wheelCtx.clip();
-
-          if (!isWonDimmed && inH > 14) {
-            const recess = wheelCtx.createLinearGradient(0, inY, 0, inY + Math.min(12, inH * 0.3));
-            recess.addColorStop(0, "rgba(120, 53, 15, 0.22)");
-            recess.addColorStop(1, "rgba(120, 53, 15, 0)");
-            wheelCtx.fillStyle = recess;
-            wheelCtx.fillRect(inX, inY, inW, Math.min(12, inH * 0.3));
-          }
-
-          if (isWonDimmed) {
-            wheelCtx.globalAlpha = 0.28;
-          }
-
-          const imgBoxW = Math.min(inW * 0.34, Math.max(28, inH * 1.15));
-          const imgBoxH = Math.max(4, inH - 6);
-          const imgCx = inX + 10 + imgBoxW / 2;
-          const imgCy = inY + inH / 2;
-          const src = prize && prize.source;
-
-          if (src) {
-            const sw = src.naturalWidth || src.width || 240;
-            const sh = src.naturalHeight || src.height || 190;
-            if (sw > 0 && sh > 0) {
-              const asp = sw / sh;
-              let dw = imgBoxW * 0.94;
-              let dh = imgBoxH * 0.94;
-              if (dw / dh > asp) {
-                dw = dh * asp;
-              } else {
-                dh = dw / asp;
-              }
-              wheelCtx.drawImage(src, imgCx - dw / 2, imgCy - dh / 2, dw, dh);
-            }
-          }
-
-          const bannerX = inX + imgBoxW + 14;
-          const bannerW = Math.max(44, inW - imgBoxW - 22);
-          const midBannerY = inY + inH / 2;
-
-          if (inH >= 36) {
-            const slotFontSize = Math.max(9, Math.min(13, Math.round(inH * 0.16)));
-            const plateH = Math.max(18, Math.min(32, Math.round(inH * 0.42)));
-            const titleFontSize = Math.max(12, Math.min(22, Math.round(plateH * 0.72)));
-
-            wheelCtx.font = `900 ${slotFontSize}px system-ui, sans-serif`;
-            wheelCtx.fillStyle = isWonDimmed ? "#94a3b8" : "#b45309";
-            wheelCtx.textAlign = "left";
-            wheelCtx.textBaseline = "middle";
-            wheelCtx.fillText("SLOT #" + (idx + 1), 4 + bannerX, midBannerY - plateH * 0.72);
-
-            wheelCtx.fillStyle = isWonDimmed ? "#0f172a" : "#090d1f";
-            wheelCtx.beginPath();
-            wheelCtx.roundRect(bannerX, midBannerY - plateH * 0.25, bannerW, plateH, 6);
-            wheelCtx.fill();
-
-            wheelCtx.font = `900 ${titleFontSize}px Impact, 'Arial Black', system-ui, sans-serif`;
-            wheelCtx.fillStyle = isWonDimmed ? "#94a3b8" : "#fef08a";
-            wheelCtx.fillText(
-              prize ? prize.name : "PRIZE " + (idx + 1),
-              bannerX + 8,
-              midBannerY + plateH * 0.26,
-              bannerW - 16
-            );
-          } else if (inH >= 11) {
-            const plateH = Math.max(9, inH - 4);
-            const titleFontSize = Math.max(8, Math.min(13, Math.round(plateH * 0.78)));
-
-            wheelCtx.fillStyle = isWonDimmed ? "#0f172a" : "#090d1f";
-            wheelCtx.beginPath();
-            wheelCtx.roundRect(bannerX, inY + (inH - plateH) / 2, bannerW, plateH, 4);
-            wheelCtx.fill();
-
-            wheelCtx.font = `900 ${titleFontSize}px Impact, 'Arial Black', system-ui, sans-serif`;
-            wheelCtx.fillStyle = isWonDimmed ? "#94a3b8" : "#fef08a";
-            wheelCtx.textAlign = "left";
-            wheelCtx.textBaseline = "middle";
-            wheelCtx.fillText(
-              `#${idx + 1} ${prize ? prize.name : ""}`,
-              bannerX + 6,
-              midBannerY + 0.5,
-              bannerW - 12
-            );
-          }
-
-          if (isWonDimmed && inH > 20) {
-            wheelCtx.globalAlpha = 1.0;
-            wheelCtx.save();
-            wheelCtx.translate(inX + inW / 2, inY + inH / 2);
-            const badgeScale = Math.min(1, inH / 44);
-            wheelCtx.scale(badgeScale, badgeScale);
-            wheelCtx.fillStyle = "rgba(185, 28, 28, 0.94)";
-            wheelCtx.strokeStyle = "#facc15";
-            wheelCtx.lineWidth = 2.5;
-            wheelCtx.beginPath();
-            wheelCtx.roundRect(-52, -16, 104, 32, 8);
-            wheelCtx.fill();
-            wheelCtx.stroke();
-
-            wheelCtx.font = "900 17px Impact, 'Arial Black', system-ui, sans-serif";
-            wheelCtx.fillStyle = "#fef08a";
-            wheelCtx.textAlign = "center";
-            wheelCtx.textBaseline = "middle";
-            wheelCtx.fillText("✓ WON", 0, 1);
-            wheelCtx.restore();
-          }
-
-          wheelCtx.restore();
-
-          wheelCtx.lineWidth = Math.max(1.2, 3.2 * p.focusFactor + 0.8);
-          wheelCtx.strokeStyle = isWonDimmed ? "#78350f" : "#facc15";
-          wheelCtx.beginPath();
-          wheelCtx.roundRect(inX, inY, inW, inH, Math.min(10, inH * 0.24));
-          wheelCtx.stroke();
+        if (plaqueH > 14) {
+          ctx.save();
+          ctx.translate(drumX + padX + thumbW + 18, y1 + panelH * 0.5);
+          ctx.scale(1, Math.max(0.22, facing));
+          ctx.fillStyle = isWon ? "#64748b" : "#090d1f";
+          ctx.font = "900 22px Impact, 'Arial Black', sans-serif";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(prize.title.slice(0, 22), 0, 0);
+          ctx.restore();
         }
 
-        const shadeAlpha = Math.pow(1 - p.depth, 1.55) * 0.78;
-        if (shadeAlpha > 0.01) {
-          wheelCtx.fillStyle = `rgba(2, 6, 23, ${shadeAlpha.toFixed(3)})`;
-          wheelCtx.fillRect(xLeft, p.yTop, panelW, p.pHeight);
+        // WON Stamp Overlay
+        if (isWon && plaqueH > 16) {
+          ctx.save();
+          ctx.translate(drumX + drumW * 0.5, y1 + panelH * 0.5);
+          ctx.scale(1, Math.max(0.25, facing));
+          ctx.fillStyle = "rgba(185, 28, 28, 0.88)";
+          ctx.fillRect(-75, -16, 150, 32);
+          ctx.fillStyle = "#fef08a";
+          ctx.font = "900 20px Impact, 'Arial Black', sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("★ WON ★", 0, 0);
+          ctx.restore();
         }
 
-        const barH = p.focusFactor > 0.35 ? 4 : 2.5;
-        wheelCtx.fillStyle = "#facc15";
-        wheelCtx.fillRect(xLeft, p.yTop - barH / 2, panelW, barH);
+        // Right-Seam Brass Rim Peg
+        const pegY = y1;
+        ctx.beginPath();
+        ctx.arc(drumX + drumW - 10, pegY, Math.max(3, 6.5 * facing), 0, TWO_PI);
+        ctx.fillStyle = "#fef08a";
+        ctx.fill();
+        ctx.strokeStyle = "#78350f";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
 
-        if (p.depth > 0.32) {
-          wheelCtx.beginPath();
-          wheelCtx.arc(xLeft + 7, p.yTop, 2.5 * p.focusFactor + 1.2, 0, TAU);
-          wheelCtx.fillStyle = "#fef9c3";
-          wheelCtx.fill();
-
-          wheelCtx.beginPath();
-          wheelCtx.arc(xRight + 4, p.yTop, 4.5 * p.focusFactor + 2.2, 0, TAU);
-          wheelCtx.fillStyle = "#fef9c3";
-          wheelCtx.fill();
-          wheelCtx.lineWidth = 1.4;
-          wheelCtx.strokeStyle = "#78350f";
-          wheelCtx.stroke();
+        // Cylindrical Curvature Shading
+        const shade = (1 - facing) * 0.62;
+        if (shade > 0.01) {
+          ctx.fillStyle = `rgba(2, 6, 23, ${shade.toFixed(3)})`;
+          ctx.fillRect(drumX, y1, drumW, panelH + 0.8);
         }
+      });
 
-        wheelCtx.restore();
-      }
+      ctx.restore();
 
-      const lensGlow = wheelCtx.createLinearGradient(0, centerY - 115, 0, centerY + 115);
-      lensGlow.addColorStop(0, "rgba(254, 240, 138, 0)");
-      lensGlow.addColorStop(0.5, "rgba(254, 240, 138, 0.14)");
-      lensGlow.addColorStop(1, "rgba(254, 240, 138, 0)");
-      wheelCtx.fillStyle = lensGlow;
-      wheelCtx.fillRect(drumCenterX - drumHalfW - 8, centerY - 115, (drumHalfW + 8) * 2, 230);
+      // 3D Red Studio Pointer Arrow on Right Side
+      ctx.save();
+      ctx.translate(drumX + drumW - 6, centerY);
+      ctx.rotate(flapperAngle);
 
-      wheelCtx.save();
-      const tipX = drumCenterX + drumHalfW - 10;
-      const tailX = W - 18;
-      const midY = centerY;
-      const pivotX = tailX - 24;
+      ctx.shadowColor = "rgba(0,0,0,0.75)";
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 6;
 
-      wheelCtx.translate(pivotX, midY);
-      wheelCtx.rotate(flapperAngle);
-      wheelCtx.translate(-pivotX, -midY);
-
-      wheelCtx.shadowColor = "rgba(0, 0, 0, 0.85)";
-      wheelCtx.shadowBlur = 18;
-      wheelCtx.shadowOffsetX = -6;
-      wheelCtx.shadowOffsetY = 10;
-
-      wheelCtx.beginPath();
-      wheelCtx.moveTo(tipX, midY);
-      wheelCtx.lineTo(tipX + 86, midY - 66);
-      wheelCtx.lineTo(tipX + 86, midY - 36);
-      wheelCtx.lineTo(tailX, midY - 50);
-      wheelCtx.lineTo(tailX, midY + 50);
-      wheelCtx.lineTo(tipX + 86, midY + 36);
-      wheelCtx.lineTo(tipX + 86, midY + 66);
-      wheelCtx.closePath();
-
-      const arrowGrad = wheelCtx.createLinearGradient(tipX, midY - 66, tailX, midY + 66);
+      const arrowGrad = ctx.createLinearGradient(0, -48, 0, 48);
       arrowGrad.addColorStop(0, "#f87171");
-      arrowGrad.addColorStop(0.45, "#dc2626");
+      arrowGrad.addColorStop(0.5, "#dc2626");
       arrowGrad.addColorStop(1, "#7f1d1d");
-      wheelCtx.fillStyle = arrowGrad;
-      wheelCtx.fill();
 
-      wheelCtx.shadowBlur = 0;
-      wheelCtx.shadowOffsetX = 0;
-      wheelCtx.shadowOffsetY = 0;
+      ctx.fillStyle = arrowGrad;
+      ctx.beginPath();
+      ctx.moveTo(-26, 0);
+      ctx.lineTo(44, -46);
+      ctx.lineTo(188, -32);
+      ctx.lineTo(188, 32);
+      ctx.lineTo(44, 46);
+      ctx.closePath();
+      ctx.fill();
 
-      wheelCtx.lineWidth = 3.5;
-      wheelCtx.strokeStyle = "#fca5a5";
-      wheelCtx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#fef08a";
+      ctx.lineWidth = 4;
+      ctx.stroke();
 
-      wheelCtx.beginPath();
-      wheelCtx.moveTo(tipX + 114, midY - 21);
-      wheelCtx.lineTo(tailX - 22, midY - 29);
-      wheelCtx.lineTo(tailX - 22, midY + 29);
-      wheelCtx.lineTo(tipX + 114, midY + 21);
-      wheelCtx.closePath();
-      wheelCtx.fillStyle = "#060a17";
-      wheelCtx.fill();
-      wheelCtx.lineWidth = 2.5;
-      wheelCtx.strokeStyle = "#f87171";
-      wheelCtx.stroke();
+      // Signature Trapezoid Cutout in Pointer Tail
+      ctx.fillStyle = "#050814";
+      ctx.beginPath();
+      ctx.moveTo(74, -18);
+      ctx.lineTo(156, -13);
+      ctx.lineTo(156, 13);
+      ctx.lineTo(74, 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
 
-      wheelCtx.beginPath();
-      wheelCtx.arc(pivotX + 8, midY, 8, 0, TAU);
-      wheelCtx.fillStyle = "#e2e8f0";
-      wheelCtx.fill();
-      wheelCtx.lineWidth = 2;
-      wheelCtx.strokeStyle = "#475569";
-      wheelCtx.stroke();
-
-      wheelCtx.restore();
+      ctx.restore();
     }
 
-    /* =========================================================================
-       CELEBRATORY CANVAS CONFETTI SYSTEM
-       ========================================================================= */
-    const confetti = [];
-    const CONFETTI_COLORS = ["#facc15", "#ef4444", "#38bdf8", "#34d399", "#f472b6", "#ffffff"];
+    // =========================================================================
+    // 12. CONFETTI & MAIN ANIMATION LOOP
+    // =========================================================================
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let confettiPieces = [];
 
-    function spawnConfettiBurst() {
-      const cw = confettiCanvas.width || window.innerWidth || 800;
-      const ch = confettiCanvas.height || window.innerHeight || 600;
-      for (let i = 0; i < 130; i++) {
-        const ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.65;
-        const spd = 7 + Math.random() * 11;
-        confetti.push({
-          x: cw * 0.5 + (Math.random() - 0.5) * 200,
-          y: ch * 0.45,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 2,
-          size: 6 + Math.random() * 8,
-          color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
-          rot: Math.random() * TAU,
-          vRot: (Math.random() - 0.5) * 0.24,
-          life: 1.0
-        });
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti() {
+      const colors = ["#facc15", "#ef4444", "#38bdf8", "#4ade80", "#f472b6", "#ffffff"];
+      confettiPieces = Array.from({ length: 110 }, () => ({
+        x: window.innerWidth * 0.5 + (Math.random() - 0.5) * 260,
+        y: window.innerHeight * 0.42,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -6 - Math.random() * 11,
+        size: 6 + Math.random() * 7,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * TWO_PI,
+        vRot: (Math.random() - 0.5) * 0.25
+      }));
+    }
+
+    let prevFrame = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.05, (now - prevFrame) / 1000);
+      prevFrame = now;
+
+      if (spinAnim.active) {
+        const elapsed = now - spinAnim.startTime;
+        const progress = Math.min(1, elapsed / spinAnim.duration);
+
+        // Heavy 80s flywheel inertia curve
+        const eased = 1 - Math.pow(1 - progress, 3.6);
+        const nextAngle =
+          spinAnim.startAngle + (spinAnim.targetAngle - spinAnim.startAngle) * eased;
+        const angularSpeed = Math.abs(nextAngle - wheelAngle) / Math.max(0.001, dt);
+        wheelAngle = nextAngle;
+
+        applyBroadcastCamera(progress);
+
+        // Detect rim peg crossings to deflect pointer arrow and trigger click audio
+        const pegIndex = Math.floor((wheelAngle + STEP_ANGLE * 0.5) / STEP_ANGLE);
+        if (pegIndex !== lastPegIndex) {
+          lastPegIndex = pegIndex;
+          flapperVel = -Math.min(14, 4.5 + angularSpeed * 0.9);
+          playPegClick(angularSpeed / 12);
+        }
+
+        if (progress >= 1) {
+          wheelAngle = spinAnim.targetAngle;
+          onSpinFinished();
+        }
       }
-    }
 
-    function updateAndDrawConfetti() {
-      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-      if (confetti.length === 0) return;
+      // Spring-damped pointer recovery
+      const springK = 190;
+      const damping = 16;
+      flapperVel += (-springK * flapperAngle - damping * flapperVel) * dt;
+      flapperAngle += flapperVel * dt;
 
-      for (let i = confetti.length - 1; i >= 0; i--) {
-        const p = confetti[i];
+      drawStudioWheel(now);
+
+      // Update confetti
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiPieces = confettiPieces.filter((p) => p.y < confettiCanvas.height + 30);
+      confettiPieces.forEach((p) => {
+        p.vy += 24 * dt;
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.28;
-        p.vx *= 0.99;
         p.rot += p.vRot;
-        p.life -= 0.011;
-
-        if (p.life <= 0 || p.y > confettiCanvas.height + 30) {
-          confetti.splice(i, 1);
-          continue;
-        }
-
-        confettiCtx.save();
-        confettiCtx.translate(p.x, p.y);
-        confettiCtx.rotate(p.rot);
-        confettiCtx.globalAlpha = Math.max(0, p.life);
-        confettiCtx.fillStyle = p.color;
-        confettiCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
-        confettiCtx.restore();
-      }
-    }
-
-    /* =========================================================================
-       HEAVY 1980s FLYWHEEL PHYSICS & NO-REPEAT ROUND MANAGEMENT
-       ========================================================================= */
-    function updateLedReadout(idx) {
-      const prize = prizes[idx] || prizes[0];
-      if (!prize) return;
-      const thumbUrl = getPrizeThumbnailUrl(prize);
-      if (thumbUrl && ledPrizeImg.src !== thumbUrl) {
-        ledPrizeImg.src = thumbUrl;
-      }
-      ledPrizeTitle.textContent = prize.name;
-      if (!isSpinning && winningIndex === -1) {
-        ledSubLabel.textContent = "CURRENTLY POINTING AT • SLOT #" + (idx + 1);
-      }
-    }
-
-    function updateRoundBadge() {
-      if (noRepeatToggle.checked) {
-        roundBadge.textContent = wonIndices.size >= PANEL_COUNT
-          ? `${PANEL_COUNT} / ${PANEL_COUNT} WON!`
-          : `${wonIndices.size} / ${PANEL_COUNT} WON`;
-      } else {
-        roundBadge.textContent = "FREE SPIN MODE";
-      }
-    }
-
-    async function resetRound(isAuto) {
-      if (isSpinning) return;
-      if (!isAuto && !guardHostAction()) return;
-      wonIndices.clear();
-      winningIndex = -1;
-      updateRoundBadge();
-      updateLedReadout(getCenterPanelIndex(currentRotation));
-      drawWheel();
-      if (!isAuto) {
-        await syncStateToCloud();
-        showToast(`Round reset — all ${PANEL_COUNT} prizes are back on the Big Wheel!`);
-      }
-    }
-
-    function runSpinAnimationFromParams(startRot, targetRot, durationMs) {
-      if (zoomReleaseTimer) {
-        clearTimeout(zoomReleaseTimer);
-        zoomReleaseTimer = null;
-      }
-      ensureAudio();
-      isSpinning = true;
-      winningIndex = -1;
-      spinBtn.disabled = true;
-      resetRoundBtn.disabled = true;
-      quickUploadBtn.disabled = true;
-      openEditorBtn.disabled = true;
-      wheelCanvas.classList.add("is-spinning");
-
-      applyBroadcastCamera("spin");
-
-      spinStartRot = startRot;
-      spinTargetRot = targetRot;
-      spinStartTime = performance.now();
-      spinDuration = durationMs;
-      lastPegIndex = getPegStepCount(startRot);
-    }
-
-    async function startHeavySpin() {
-      if (isSpinning) return;
-      if (!guardSpinAction()) return;
-      if (winnerModal.classList.contains("open") || editorModal.classList.contains("open") || pinModal.classList.contains("open")) return;
-
-      if (spinsRemaining > 0) {
-        currentSpinNumber = (totalTicketSpins || spinsRemaining) - spinsRemaining + 1;
-        spinsRemaining = Math.max(0, spinsRemaining - 1);
-        currentSpinUsedTicket = true;
-
-        if (spinsRemaining > 0) {
-          ticketBadge.textContent = `🎟 ${formatSpinsLabel(spinsRemaining)} LEFT`;
-          ticketStatusMessage = `Ticket ${activeTicket} • ${formatSpinsLabel(spinsRemaining)} remaining`;
-        } else {
-          ticketBadge.textContent = "✓ ALL SPINS USED";
-          ticketStatusMessage = `All ${totalTicketSpins || currentSpinNumber} spins on ticket ${activeTicket} used!`;
-        }
-        updateHostButtonUI();
-      } else {
-        currentSpinUsedTicket = false;
-        currentSpinNumber = 0;
-      }
-
-      if (noRepeatToggle.checked && wonIndices.size >= PANEL_COUNT) {
-        await resetRound(true);
-      }
-
-      const candidates = [];
-      for (let i = 0; i < PANEL_COUNT; i++) {
-        if (!noRepeatToggle.checked || !wonIndices.has(i)) {
-          candidates.push(i);
-        }
-      }
-      const targetIdx = candidates[Math.floor(Math.random() * candidates.length)];
-
-      const arc = getArcAngle();
-      const curNorm = ((currentRotation % TAU) + TAU) % TAU;
-      const desiredNorm = ((TAU - targetIdx * arc) % TAU + TAU) % TAU;
-      const jitter = (Math.random() - 0.5) * (arc * 0.44);
-      const fullRevolutions = (3 + Math.floor(Math.random() * 2)) * TAU;
-      const delta = ((desiredNorm - curNorm + jitter) % TAU + TAU) % TAU + fullRevolutions;
-
-      const startRot = currentRotation;
-      const targetRot = currentRotation + delta;
-      const durationMs = 11500 + Math.random() * 2000;
-      const spinId = "spin_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-
-      lastHandledSpinId = spinId;
-      runSpinAnimationFromParams(startRot, targetRot, durationMs);
-
-      await syncStateToCloud({
-        spinId,
-        startRot,
-        targetRot,
-        duration: durationMs,
-        startedAt: Date.now()
-      });
-    }
-
-    async function finishSpin() {
-      isSpinning = false;
-      wheelCanvas.classList.remove("is-spinning");
-
-      winningIndex = getCenterPanelIndex(currentRotation);
-      if (noRepeatToggle.checked) {
-        wonIndices.add(winningIndex);
-      }
-
-      const wonPrize = prizes[winningIndex];
-      const thumbUrl = getPrizeThumbnailUrl(wonPrize);
-      const remaining = Math.max(0, PANEL_COUNT - wonIndices.size);
-
-      updateRoundBadge();
-      updateLedReadout(winningIndex);
-      ledSubLabel.textContent = "★ WINNER LOCKED IN • SLOT #" + (winningIndex + 1) + " ★";
-      playVictoryFanfare();
-
-      await syncStateToCloud();
-
-      let emailSent = false;
-      if (currentSpinUsedTicket && activeTicket) {
-        const spinNumSent = currentSpinNumber;
-        const leftAfter = spinsRemaining;
-        currentSpinUsedTicket = false;
-        currentSpinNumber = 0;
-        emailSent = await notifyWinnerByEmail(
-          activeTicket,
-          wonPrize.name,
-          winningIndex + 1,
-          spinNumSent,
-          leftAfter
-        );
-      }
-
-      applyBroadcastCamera("hold");
-
-      zoomReleaseTimer = setTimeout(() => {
-        zoomReleaseTimer = null;
-        applyBroadcastCamera("idle");
-        spawnConfettiBurst();
-
-        winnerModalImg.src = thumbUrl;
-        winnerModalTitle.textContent = wonPrize.name;
-        winnerModalTally.textContent = noRepeatToggle.checked
-          ? (remaining === 0
-              ? `Slot #${winningIndex + 1} • All ${PANEL_COUNT} prizes won! Next spin starts a fresh round.`
-              : `Slot #${winningIndex + 1} • ${remaining} prize${remaining === 1 ? "" : "s"} remaining in this round`)
-          : `Slot #${winningIndex + 1} • Ready for the next contestant!`;
-
-        if (spinsRemaining > 0) {
-          spinAgainTicketBtn.style.display = "block";
-          spinAgainTicketBtn.textContent = `★ SPIN AGAIN (${formatSpinsLabel(spinsRemaining)} LEFT) ★`;
-        } else {
-          spinAgainTicketBtn.style.display = "none";
-        }
-
-        if (activeTicket) {
-          const leftLine = spinsRemaining > 0
-            ? `<br>You still have <strong>${formatSpinsLabel(spinsRemaining)}</strong> left on this ticket.`
-            : `<br>That was the final spin on this ticket.`;
-          winnerTicketNote.classList.add("visible");
-          winnerTicketNote.innerHTML = emailSent
-            ? `<strong>Prize Notification Sent!</strong><br>Ticket reference: <strong>${activeTicket}</strong>${leftLine}`
-            : `<strong>Ticket Reference: ${activeTicket}</strong><br>Screenshot this screen and quote your ticket reference when claiming.${leftLine}`;
-        } else {
-          winnerTicketNote.classList.remove("visible");
-        }
-
-        winnerModal.classList.add("open");
-        resetRoundBtn.disabled = false;
-        quickUploadBtn.disabled = false;
-        openEditorBtn.disabled = false;
-        updateHostButtonUI();
-      }, 650);
-    }
-
-    /* =========================================================================
-       50-PRIZE EDITOR & BULK / SINGLE / DRAG-DROP IMAGE UPLOADS
-       ========================================================================= */
-    function renderSlotsEditor() {
-      slotsGrid.innerHTML = prizes.map((p, i) => {
-        const thumb = getPrizeThumbnailUrl(p);
-        const safeName = p.name.replace(/"/g, "&quot;");
-        return (
-          `<div class="slot-item">` +
-            `<span class="slot-num">#${i + 1}</span>` +
-            `<button type="button" class="slot-img-btn" data-slot-img="${i}" title="Upload image for Slot #${i + 1}">` +
-              `<img src="${thumb}" alt="${safeName}" />` +
-              `<span class="slot-img-overlay">UPLOAD</span>` +
-            `</button>` +
-            `<input type="text" class="slot-input" data-slot-name="${i}" value="${safeName}" maxlength="24" />` +
-          `</div>`
-        );
-      }).join("");
-
-      slotsGrid.querySelectorAll("[data-slot-name]").forEach((inp) => {
-        inp.addEventListener("input", (e) => {
-          const idx = Number(e.target.getAttribute("data-slot-name"));
-          prizes[idx].name = e.target.value.toUpperCase() || ("PRIZE #" + (idx + 1));
-        });
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size * 0.5, -p.size * 0.3, p.size, p.size * 0.6);
+        cCtx.restore();
       });
 
-      slotsGrid.querySelectorAll("[data-slot-img]").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
-          if (!guardHostAction()) return;
-          editingSlotIndex = Number(e.currentTarget.getAttribute("data-slot-img"));
-          singleImageInput.value = "";
-          singleImageInput.click();
-        });
-      });
+      requestAnimationFrame(tick);
     }
 
-    function openEditor() {
-      if (isSpinning || zoomPhase !== "idle") return;
-      if (!guardHostAction()) return;
-      renderSlotsEditor();
-      editorModal.classList.add("open");
-      spinBtn.disabled = true;
-    }
-
-    async function closeEditor() {
-      editorModal.classList.remove("open");
-      updateHostButtonUI();
-      updateLedReadout(getCenterPanelIndex(currentRotation));
-      updateRoundBadge();
-      drawWheel();
-      if (isAdminUnlocked) {
-        await syncStateToCloud();
-        if (cloudEnabled) {
-          showToast(`All ${PANEL_COUNT} prizes saved & synced live!`);
-        }
-      }
-    }
-
-    async function handleBulkFiles(fileList) {
-      if (!guardHostAction()) return;
-      const files = Array.prototype.slice.call(fileList || []).filter((f) => {
-        return f && f.type && f.type.indexOf("image/") === 0;
-      });
-      if (files.length === 0) return;
-
-      const count = Math.min(files.length, PANEL_COUNT);
-      let loaded = 0;
-
-      for (let i = 0; i < count; i++) {
-        const item = await processUploadedImageFile(files[i]);
-        if (item) {
-          prizes[i] = {
-            id: "custom_" + Date.now() + "_" + i,
-            name: item.name,
-            dataUrl: item.dataUrl,
-            source: item.source
-          };
-          loaded++;
-        }
-      }
-
-      if (loaded > 0) {
-        wonIndices.clear();
-        winningIndex = -1;
-        updateRoundBadge();
-        updateLedReadout(getCenterPanelIndex(currentRotation));
-        drawWheel();
-        if (editorModal.classList.contains("open")) {
-          renderSlotsEditor();
-        }
-        await syncStateToCloud();
-        showToast(`Loaded & synced ${loaded} prize image${loaded === 1 ? "" : "s"}!`);
-      }
-    }
-
-    bulkImageInput.addEventListener("change", (e) => {
-      handleBulkFiles(e.target.files);
-    });
-
-    singleImageInput.addEventListener("change", async (e) => {
-      if (!guardHostAction()) return;
-      const file = e.target.files && e.target.files[0];
-      if (!file || editingSlotIndex < 0 || editingSlotIndex >= PANEL_COUNT) return;
-      const item = await processUploadedImageFile(file);
-      if (item) {
-        prizes[editingSlotIndex] = {
-          id: "custom_" + Date.now() + "_" + editingSlotIndex,
-          name: item.name,
-          dataUrl: item.dataUrl,
-          source: item.source
-        };
-        updateLedReadout(getCenterPanelIndex(currentRotation));
-        drawWheel();
-        if (editorModal.classList.contains("open")) {
-          renderSlotsEditor();
-        }
-        await syncStateToCloud();
-        showToast(`Updated Slot #${editingSlotIndex + 1}: ${item.name}`);
-      }
-    });
-
-    window.addEventListener("dragover", (e) => {
-      e.preventDefault();
-    });
-
-    window.addEventListener("drop", (e) => {
-      e.preventDefault();
-      if (isSpinning || zoomPhase !== "idle") return;
-      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-        handleBulkFiles(e.dataTransfer.files);
-      }
-    });
-
-    /* =========================================================================
-       PANEL CLICK-TO-CUSTOMIZE WHEN STOPPED (ADMIN ONLY)
-       ========================================================================= */
-    function getCanvasCoords(clientX, clientY) {
-      const rect = wheelCanvas.getBoundingClientRect();
-      return {
-        x: ((clientX - rect.left) / (rect.width || 1)) * CANVAS_W,
-        y: ((clientY - rect.top) / (rect.height || 1)) * CANVAS_H
-      };
-    }
-
-    wheelCanvas.addEventListener("click", (e) => {
-      if (isSpinning || zoomPhase !== "idle" || editorModal.classList.contains("open") || winnerModal.classList.contains("open")) {
-        return;
-      }
-      if (!isAdminUnlocked) return;
-
-      const pt = getCanvasCoords(e.clientX, e.clientY);
-      for (let i = visibleHitboxes.length - 1; i >= 0; i--) {
-        const hb = visibleHitboxes[i];
-        if (pt.x >= hb.xLeft && pt.x <= hb.xRight && pt.y >= hb.yTop && pt.y <= hb.yBot) {
-          editingSlotIndex = hb.index;
-          openEditor();
-          const targetInput = slotsGrid.querySelector(`[data-slot-name="${hb.index}"]`);
-          if (targetInput) {
-            targetInput.scrollIntoView({ block: "center", behavior: "smooth" });
-            targetInput.focus();
-          }
-          break;
-        }
-      }
-    });
-
-    /* =========================================================================
-       MAIN 60FPS ANIMATION LOOP
-       ========================================================================= */
-    function animate(now) {
-      try {
-        const dt = Math.min((now - lastFrameTime) / 16.667, 3);
-        lastFrameTime = now;
-        marqueeTick += dt;
-        bulbFlashBoost = Math.max(0, bulbFlashBoost - 0.06 * dt);
-
-        if (isSpinning) {
-          const elapsed = Math.max(0, now - spinStartTime);
-          const t = Math.min(elapsed / spinDuration, 1);
-
-          const baseEase = 1 - Math.pow(1 - t, 3.6);
-
-          let creepMod = 0;
-          if (t > 0.75 && t < 1) {
-            if (zoomPhase === "spin") {
-              applyBroadcastCamera("crawl");
-            }
-            const tailProg = (t - 0.75) / 0.25;
-            const envelope = Math.sin(tailProg * Math.PI);
-            const projRot = spinStartRot + (spinTargetRot - spinStartRot) * baseEase;
-            const pegPhase = ((projRot + getArcAngle() / 2) / getArcAngle()) * TAU;
-            creepMod = -0.0011 * envelope * Math.sin(pegPhase);
-          }
-
-          const eased = Math.max(0, Math.min(1, baseEase + creepMod));
-          const prevRot = currentRotation;
-
-          currentRotation = spinStartRot + (spinTargetRot - spinStartRot) * eased;
-          angularVelocity = currentRotation - prevRot;
-
-          const peg = getPegStepCount(currentRotation);
-          if (peg !== lastPegIndex) {
-            lastPegIndex = peg;
-            bulbFlashBoost = 1.0;
-
-            const speedRatio = Math.min(1.0, Math.abs(angularVelocity) * 18);
-            playHeavyClackerThud(speedRatio);
-
-            const kick = Math.min(0.32, 0.11 + Math.abs(angularVelocity) * 2.4);
-            flapperAngle = -kick;
-            flapperVel = 0;
-          }
-
-          updateLedReadout(getCenterPanelIndex(currentRotation));
-
-          if (t >= 1) {
-            currentRotation = spinTargetRot;
-            angularVelocity = 0;
-            finishSpin();
-          }
-        }
-
-        const spring = -0.23 * flapperAngle;
-        flapperVel = (flapperVel + spring) * 0.75;
-        flapperAngle += flapperVel;
-
-        drawWheel();
-        updateAndDrawConfetti();
-      } catch (err) {}
-
-      try {
-        requestAnimationFrame(animate);
-      } catch (err) {}
-    }
-
-    /* =========================================================================
-       BUTTON EVENT LISTENERS & STARTUP
-       ========================================================================= */
-    function resizeConfetti() {
-      try {
-        const w = Math.max(300, window.innerWidth || 800);
-        const h = Math.max(300, window.innerHeight || 600);
-        if (confettiCanvas.width !== w || confettiCanvas.height !== h) {
-          confettiCanvas.width = w;
-          confettiCanvas.height = h;
-        }
-      } catch (e) {}
-    }
-
-    spinBtn.addEventListener("click", () => {
-      startHeavySpin();
-    });
-
-    spinAgainTicketBtn.addEventListener("click", () => {
-      winnerModal.classList.remove("open");
-      updateHostButtonUI();
-      startHeavySpin();
-    });
-
-    quickUploadBtn.addEventListener("click", () => {
-      if (isSpinning || zoomPhase !== "idle") return;
-      if (!guardHostAction()) return;
-      bulkImageInput.value = "";
-      bulkImageInput.click();
-    });
-
-    editorBulkUploadBtn.addEventListener("click", () => {
-      if (!guardHostAction()) return;
-      bulkImageInput.value = "";
-      bulkImageInput.click();
-    });
-
-    openEditorBtn.addEventListener("click", openEditor);
-    closeEditorBtn.addEventListener("click", closeEditor);
-    saveEditorBtn.addEventListener("click", closeEditor);
-
-    restoreDefaultsBtn.addEventListener("click", async () => {
-      if (!guardHostAction()) return;
-      prizes = buildDefaultPrizes();
-      wonIndices.clear();
-      winningIndex = -1;
-      renderSlotsEditor();
-      updateRoundBadge();
-      updateLedReadout(getCenterPanelIndex(currentRotation));
-      drawWheel();
-      await syncStateToCloud();
-      showToast(`Restored & synced all ${PANEL_COUNT} default Showcase Showdown prizes!`);
-    });
-
-    resetRoundBtn.addEventListener("click", () => {
-      if (zoomPhase !== "idle") return;
-      if (!guardHostAction()) return;
-      resetRound(false);
-    });
-
-    noRepeatToggle.addEventListener("change", async () => {
-      if (!guardHostAction()) {
-        noRepeatToggle.checked = !noRepeatToggle.checked;
-        return;
-      }
-      updateRoundBadge();
-      drawWheel();
-      await syncStateToCloud();
-    });
-
-    changePasscodeBtn.addEventListener("click", () => {
-      if (!guardHostAction()) return;
-      openPinModal("change");
-    });
-
-    hostLockBtn.addEventListener("click", () => openPinModal("unlock"));
-    cancelPinBtn.addEventListener("click", closePinModal);
-    confirmPinBtn.addEventListener("click", handleConfirmPin);
-    pinInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") handleConfirmPin();
-    });
-
-    closeWinnerBtn.addEventListener("click", () => {
-      winnerModal.classList.remove("open");
-      updateHostButtonUI();
-    });
-
-    muteBtn.addEventListener("click", () => {
-      isMuted = !isMuted;
-      muteBtn.textContent = isMuted ? "🔇" : "🔊";
-      if (!isMuted) ensureAudio();
-    });
-
-    // Immediate Synchronous Frame-1 Render
-    loadPrizesFromLocal();
-    resizeConfetti();
-    updateHostButtonUI();
-    updateRoundBadge();
-    updateLedReadout(0);
-    drawWheel();
-
-    // Connect Live Cloud Sync & Verify Paid Ticket if ?ticket=... is in URL
-    initCloudSync();
-    initPaidTicketIfPresent();
-
-    try {
-      requestAnimationFrame(animate);
-    } catch (e) {}
+    // Boot
+    verifyPlayerTicket();
+    updateControlUI();
+    requestAnimationFrame(tick);
   </script>
 </body>
 </html>
