@@ -1961,6 +1961,25 @@
       return escapeHtml(str).replace(/'/g, "&#39;");
     }
 
+    function navigateToExternalUrl(url) {
+      try {
+        if (window.top && window.top !== window) {
+          window.top.location.href = url;
+          return;
+        }
+      } catch (err) {
+        // Cross-origin iframe blocked window.top.location.href; open in new tab or current frame
+        const popup = window.open(url, "_blank", "noopener,noreferrer");
+        if (popup) return;
+      }
+
+      try {
+        window.location.href = url;
+      } catch (err) {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+    }
+
     window.addEventListener("resize", resizeDrumCanvas);
 
     toggleZoomLensBtn.addEventListener("click", () => {
@@ -1984,13 +2003,8 @@
         executeDrumSpin(false);
         return;
       }
-      // Redirect top-level window to Cloudflare Worker /pay checkout
-      const payUrl = `${WORKER_BASE_URL}/pay`;
-      if (window.top) {
-        window.top.location.href = payUrl;
-      } else {
-        window.location.href = payUrl;
-      }
+      // Safely navigate to Cloudflare Worker /pay checkout even inside sandboxed/cross-origin iframes
+      navigateToExternalUrl(`${WORKER_BASE_URL}/pay`);
     });
 
     closeWinnerBtn.addEventListener("click", () => {
